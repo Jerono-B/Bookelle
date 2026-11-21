@@ -1,5 +1,10 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
+
 from .models import Book, Listing
+
+User = get_user_model()
 
 
 class StoreListingSerializer(serializers.ModelSerializer):
@@ -23,3 +28,39 @@ class BookSearchSerializer(serializers.ModelSerializer):
         listings = [l for l in book.listings.all() if l.stock > 0]
         listings.sort(key=lambda l: l.price)
         return StoreListingSerializer(listings, many=True).data
+
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, validators=[validate_password])
+
+    class Meta:
+        model = User
+        fields = ("id", "username", "email", "password")
+
+    def create(self, validated_data):
+        return User.objects.create_user(**validated_data)
+
+
+class UserSerializer(serializers.ModelSerializer):
+    is_store_owner = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ("id", "username", "email", "is_store_owner")
+
+    def get_is_store_owner(self, user):
+        return user.stores.exists()
+
+
+class OwnerListingSerializer(serializers.ModelSerializer):
+    book_title = serializers.CharField(source="book.title", read_only=True)
+    store_name = serializers.CharField(source="store.name", read_only=True)
+
+    class Meta:
+        model = Listing
+        fields = ("id", "store", "store_name", "book", "book_title", "price", "stock")
+
+    def validate_store(self, store):
+        if store.owner != self.context["request"].user:
+            raise serializers.ValidationError("You can only add listings to your own store.")
+        return store

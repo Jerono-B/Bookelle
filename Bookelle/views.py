@@ -1,10 +1,15 @@
 from django.db.models import Q
-from rest_framework.decorators import api_view
+from rest_framework import generics, permissions, viewsets
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
-from .models import Book
-from .serializers import BookSearchSerializer
-
+from .models import Book, Listing
+from .serializers import (
+    BookSearchSerializer,
+    OwnerListingSerializer,
+    RegisterSerializer,
+    UserSerializer,
+)
 
 @api_view(["GET"])
 def book_search(request):
@@ -25,4 +30,26 @@ def book_search(request):
     books = books.distinct().prefetch_related("listings__store")
     return Response(BookSearchSerializer(books, many=True).data)
 
+class RegisterView(generics.CreateAPIView):
+    serializer_class = RegisterSerializer
+    permission_classes = [permissions.AllowAny]
+
+
+@api_view(["GET"])
+@permission_classes([permissions.IsAuthenticated])
+def me(request):
+    return Response(UserSerializer(request.user).data)
+
+
+class IsStoreOwner(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and request.user.stores.exists()
+
+
+class OwnerListingViewSet(viewsets.ModelViewSet):
+    serializer_class = OwnerListingSerializer
+    permission_classes = [IsStoreOwner]
+
+    def get_queryset(self):
+        return Listing.objects.filter(store__owner=self.request.user).select_related("store", "book")
 # Create your views here.
