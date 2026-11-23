@@ -2,10 +2,14 @@ from django.db.models import Q
 from rest_framework import generics, permissions, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
+from django.db import transaction
+from rest_framework import status
 
-from .models import Book, Listing
+from .models import Book, Listing, Order, OrderItem, Store
 from .serializers import (
     BookSearchSerializer,
+    OrderCreateSerializer,
+    OrderSerializer,
     OwnerListingSerializer,
     RegisterSerializer,
     UserSerializer,
@@ -20,9 +24,9 @@ def book_search(request):
 
     if query:
         books = books.filter(
-            Q(title__icontains=query)
-            | Q(author__icontains=query)
-            | Q(isbn__icontains=query)
+            Q(title__icontains=query) &
+            Q(author__icontains=query) &
+            Q(isbn__icontains=query)
         )
     if town:
         books = books.filter(listings__store__town__iexact=town)
@@ -52,4 +56,53 @@ class OwnerListingViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return Listing.objects.filter(store__owner=self.request.user).select_related("store", "book")
+class OrderError(Exception):
+    pass
+
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated])
+def place_order(request):
+    serializer = OrderCreateSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    data = serializer.validated_data
+
+    try:
+        store = Store.objects.get(id=data["store"])
+    except Store.DoesNotExist:
+        return Response({"detail": "Store not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        with transaction.atomic():
+            order = Order.objects.create(customer=request.user, store=store)
+            total = 0
+
+            for item in data["items"]:
+                try:
+                    listing = Listing.objects.select_for_update().get(
+                        id=item["listing"], store=store
+                    )
+                except Listing.DoesNotExist:
+                    raise OrderError(f"Listing {item['listing']} is not sold by this store.")
+
+                if listing.stock < item["quantity"]:
+                    raise OrderError(
+                        f"Not enough stock for {listing.book.title}. Only {listing.stock} left."
+                    )
+
+                listing.stock -= item["quantity"]
+                listing.save()
+                OrderItem.objects.create(
+                    order=order,
+                    listing=listing,
+                    quantity=item["quantity"],
+                    unit_price=listing.price,
+                )
+                total += listing.price * item["quantity"]
+
+            order.total = total
+            order.save()
+    except OrderError as e:
+        return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
 # Create your views here.

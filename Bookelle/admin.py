@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import Store, Book, Listing
+from .models import Store, Book, Listing, Order, OrderItem
+
 
 
 @admin.register(Store)
@@ -35,4 +36,24 @@ class ListingAdmin(admin.ModelAdmin):
         if db_field.name == "store" and not request.user.is_superuser:
             kwargs["queryset"] = Store.objects.filter(owner=request.user)
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+class OrderItemInline(admin.TabularInline):
+    model = OrderItem
+    extra = 0
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ("id", "customer", "store", "status", "total", "created_at")
+    list_filter = ("status", "store")
+    inlines = [OrderItemInline]
+
+   
+
+
+
 # Register your models here.
+
+
+
+
