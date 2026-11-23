@@ -15,4 +15,7 @@ urlpatterns = [
     path("auth/me/", views.me, name="me"),
     path("", include(router.urls)),
     path("orders/", views.place_order, name="place-order"),
+    path("orders/mine/", views.MyOrdersView.as_view(), name="my-orders"),
+    path("owner/orders/", views.OwnerOrdersView.as_view(), name="owner-orders"),
+    path("owner/orders/<int:order_id>/status/", views.update_order_status, name="order-status"),
 ]

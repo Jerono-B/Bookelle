@@ -13,6 +13,7 @@ from .serializers import (
     OwnerListingSerializer,
     RegisterSerializer,
     UserSerializer,
+    OrderStatusSerializer,
 )
 
 @api_view(["GET"])
@@ -105,4 +106,58 @@ def place_order(request):
         return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
     return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+
+class MyOrdersView(generics.ListAPIView):
+    serializer_class = OrderSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            Order.objects.filter(customer=self.request.user)
+            .select_related("store")
+            .prefetch_related("items__listing__book")
+            .order_by("-created_at")
+        )
+
+class OwnerOrdersView(generics.ListAPIView):
+    serializer_class = OrderSerializer
+    permission_classes = [IsStoreOwner]
+
+    def get_queryset(self):
+        return (
+            Order.objects.filter(store__owner=self.request.user)
+            .select_related("store")
+            .prefetch_related("items__listing__book")
+            .order_by("-created_at")
+        )
+
+
+@api_view(["PATCH"])
+@permission_classes([IsStoreOwner])
+def update_order_status(request, order_id):
+    try:
+        order = Order.objects.get(id=order_id, store__owner=request.user)
+    except Order.DoesNotExist:
+        return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+
+    serializer = OrderStatusSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    new_status = serializer.validated_data["status"]
+
+    if order.status in (Order.CANCELLED, Order.DELIVERED):
+        return Response(
+            {"detail": f"A {order.status} order can't be changed."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    with transaction.atomic():
+        if new_status == Order.CANCELLED:
+            for item in order.items.select_related("listing"):
+                listing = Listing.objects.select_for_update().get(id=item.listing_id)
+                listing.stock += item.quantity
+                listing.save()
+        order.status = new_status
+        order.save()
+
+    return Response(OrderSerializer(order).data)   
 # Create your views here.
