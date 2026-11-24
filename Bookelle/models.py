@@ -41,14 +41,48 @@ class Listing(models.Model):
 
     def __str__(self):
         return f"{self.book.title} @ {self.store.name} - KES {self.price}"
-
 class Order(models.Model):
     PENDING = "pending"
     CONFIRMED = "confirmed"
     READY = "ready"
     DELIVERED = "delivered"
     CANCELLED = "cancelled"
+    AWAITING_PAYMENT = "awaiting_payment"
     STATUS_CHOICES = [
+        (AWAITING_PAYMENT, "Awaiting Payment"),
+        (PENDING, "Pending"),
+        (CONFIRMED, "Confirmed"),
+        (READY, "Ready"),
+        (DELIVERED, "Delivered"),
+        (CANCELLED, "Cancelled"),
+    ]
+
+    UNPAID = "unpaid"
+    PAID = "paid"
+    PAYMENT_STATUS_CHOICES = [(UNPAID, "Unpaid"), (PAID, "Paid")]
+
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders"
+    )
+    store = models.ForeignKey(Store, on_delete=models.PROTECT, related_name="orders")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=AWAITING_PAYMENT)
+    total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    payment_method = models.CharField(max_length=10, default="mpesa")
+    payment_status = models.CharField(
+        max_length=10, choices=PAYMENT_STATUS_CHOICES, default=UNPAID
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Order #{self.id} - {self.store.name} - {self.status}"
+    PENDING = "pending"
+    CONFIRMED = "confirmed"
+    READY = "ready"
+    DELIVERED = "delivered"
+    CANCELLED = "cancelled"
+    AWAITING_PAYMENT = "awaiting_payment"
+    STATUS_CHOICES = [
+        (AWAITING_PAYMENT, "Awaiting Payment"),
         (PENDING, "Pending"),
         (CONFIRMED, "Confirmed"),
         (READY, "Ready"),
@@ -60,7 +94,7 @@ class Order(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders"
     )
     store = models.ForeignKey(Store, on_delete=models.PROTECT, related_name="orders")
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=PENDING)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=AWAITING_PAYMENT)
     total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 

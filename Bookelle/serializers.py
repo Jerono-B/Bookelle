@@ -96,8 +96,20 @@ class OrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Order
-        fields = ("id", "store", "store_name", "status", "total", "created_at", "items")
+        fields = ("id", "store", "store_name", "status", "payment_method",
+          "payment_status", "total", "created_at", "items")
 class OrderStatusSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
-        fields = ("status",)      
+        fields = ("status",)    
+
+class BookSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Book
+        fields = ("id", "isbn", "title", "author")
+
+    def validate_isbn(self, value):
+        cleaned = value.replace("-", "").replace(" ", "")
+        if not cleaned.isdigit() or len(cleaned) not in (10, 13):
+            raise serializers.ValidationError("ISBN must be 10 or 13 digits.")
+        return cleaned  

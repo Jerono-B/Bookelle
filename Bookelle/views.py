@@ -4,10 +4,12 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from django.db import transaction
 from rest_framework import status
+from django.conf import settings
 
 from .models import Book, Listing, Order, OrderItem, Store
 from .serializers import (
     BookSearchSerializer,
+    BookSerializer,
     OrderCreateSerializer,
     OrderSerializer,
     OwnerListingSerializer,
@@ -125,10 +127,11 @@ class OwnerOrdersView(generics.ListAPIView):
 
     def get_queryset(self):
         return (
-            Order.objects.filter(store__owner=self.request.user)
+            Order.objects.filter(store__owner=self.request.user, payment_status=Order.PAID)
             .select_related("store")
             .prefetch_related("items__listing__book")
             .order_by("-created_at")
+
         )
 
 
@@ -136,7 +139,7 @@ class OwnerOrdersView(generics.ListAPIView):
 @permission_classes([IsStoreOwner])
 def update_order_status(request, order_id):
     try:
-        order = Order.objects.get(id=order_id, store__owner=request.user)
+        order = Order.objects.get(id=order_id, store__owner=request.user, payment_status=Order.PAID)
     except Order.DoesNotExist:
         return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
 
@@ -159,5 +162,38 @@ def update_order_status(request, order_id):
         order.status = new_status
         order.save()
 
-    return Response(OrderSerializer(order).data)   
+    return Response(OrderSerializer(order).data)  
+
+
+class BookListCreateView(generics.ListCreateAPIView):
+    serializer_class = BookSerializer
+    permission_classes = [IsStoreOwner]
+
+    def get_queryset(self):
+        books = Book.objects.all().order_by("title")
+        query = self.request.query_params.get("q", "").strip()
+        if query:
+            books = books.filter(
+                Q(title__icontains=query)
+                | Q(author__icontains=query)
+                | Q(isbn__icontains=query)
+            )
+        return books
+
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated])
+def fake_pay(request, order_id):
+    if not settings.DEBUG:
+        return Response({"detail": "Not available."}, status=status.HTTP_404_NOT_FOUND)
+    try:
+        order = Order.objects.get(id=order_id, customer=request.user)
+    except Order.DoesNotExist:
+        return Response({"detail": "Order not found."}, status=status.HTTP_404_NOT_FOUND)
+    if order.status != Order.AWAITING_PAYMENT:
+        return Response({"detail": "This order isn't awaiting payment."},
+                        status=status.HTTP_400_BAD_REQUEST)
+    order.payment_status = Order.PAID
+    order.status = Order.CONFIRMED
+    order.save()
+    return Response(OrderSerializer(order).data)
 # Create your views here.
