@@ -1,0 +1,64 @@
+:root {
+  --bk-orange: #ff8a3d;
+  --bk-orange-dark: #e6702a;
+  --bk-blue: #cfe8f7;
+  --bk-blue-dark: #aed3ec;
+
+  --bs-body-bg: #ffffff;
+  --bs-body-color: #000000;
+}
+
+body {
+  background: #ffffff;
+  color: #000000;
+}
+
+.bk-navbar {
+  background: var(--bk-orange);
+}
+
+.bk-navbar .navbar-brand {
+  color: #000;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.btn-bk {
+  background: var(--bk-orange);
+  border-color: var(--bk-orange);
+  color: #000;
+  font-weight: 600;
+}
+
+.btn-bk:hover,
+.btn-bk:focus {
+  background: var(--bk-orange-dark);
+  border-color: var(--bk-orange-dark);
+  color: #000;
+}
+
+.bk-card {
+  border: 1px solid var(--bk-blue-dark);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.bk-card-header {
+  background: var(--bk-blue);
+  color: #000;
+}
+
+.bk-store-row {
+  border-top: 1px solid var(--bk-blue);
+}
+
+.bk-price {
+  background: var(--bk-orange);
+  color: #000;
+  font-weight: 600;
+}
+
+.form-control:focus {
+  border-color: var(--bk-orange);
+  box-shadow: 0 0 0 0.2rem rgba(255, 138, 61, 0.25);
+}
