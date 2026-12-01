@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import type { BookResult } from "./types";
+import type { BookResult, Suggestion } from "./types";
 
 const API = "http://127.0.0.1:8000/api";
 
@@ -11,13 +11,50 @@ export default function App() {
   const [error, setError] = useState("");
   const [searched, setSearched] = useState(false);
 
-  async function search(e: FormEvent) {
-    e.preventDefault();
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  // Ask Django for suggestions, 250ms after the user stops typing
+  useEffect(() => {
+    if (query.trim().length < 2) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `${API}/books/suggest/?q=${encodeURIComponent(query.trim())}`,
+          { signal: controller.signal },
+        );
+        if (res.ok) setSuggestions(await res.json());
+      } catch {
+        // ignore: cancelled or server unreachable
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
+
+  // Close the dropdown when clicking outside the search box
+  useEffect(() => {
+    function onClick(e: MouseEvent) {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
+
+  async function runSearch(term: string) {
     setLoading(true);
     setError("");
     try {
       const res = await fetch(
-        `${API}/books/search/?q=${encodeURIComponent(query)}`,
+        `${API}/books/search/?q=${encodeURIComponent(term)}`,
       );
       if (!res.ok) throw new Error("Search failed");
       setBooks(await res.json());
@@ -29,6 +66,20 @@ export default function App() {
     }
   }
 
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setOpen(false);
+    runSearch(query);
+  }
+
+  function pick(title: string) {
+    setQuery(title);
+    setOpen(false);
+    runSearch(title);
+  }
+
+  const shown = query.trim().length >= 2 ? suggestions : [];
+
   return (
     <>
       <nav className="navbar bk-navbar mb-4">
@@ -38,17 +89,44 @@ export default function App() {
       </nav>
 
       <div className="container" style={{ maxWidth: 760 }}>
-        <form onSubmit={search} className="input-group mb-4">
-          <input
-            className="form-control form-control-lg"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title, author or ISBN"
-          />
-          <button type="submit" className="btn btn-bk px-4">
-            Search
-          </button>
-        </form>
+        <div ref={boxRef} className="position-relative mb-4">
+          <form onSubmit={onSubmit} className="input-group">
+            <input
+              className="form-control form-control-lg"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+              placeholder="Search by title, author or ISBN"
+              autoComplete="off"
+            />
+            <button type="submit" className="btn btn-bk px-4">
+              Search
+            </button>
+          </form>
+
+          {open && shown.length > 0 && (
+            <div
+              className="list-group position-absolute w-100 shadow"
+              style={{ zIndex: 10 }}
+            >
+              {shown.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="list-group-item list-group-item-action bk-suggestion"
+                  onClick={() => pick(s.title)}
+                >
+                  <strong>{s.title}</strong>
+                  <span className="small"> · {s.author}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {loading && <p>Searching...</p>}
         {error && <div className="alert alert-danger">{error}</div>}

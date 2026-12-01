@@ -20,4 +20,5 @@ urlpatterns = [
     path("orders/<int:order_id>/fake-pay/", views.fake_pay, name="fake-pay"),
     path("owner/orders/<int:order_id>/status/", views.update_order_status, name="order-status"),
     path("books/", views.BookListCreateView.as_view(), name="book-list-create"),
+    path("books/suggest/", views.book_suggest, name="book-suggest"),
 ]

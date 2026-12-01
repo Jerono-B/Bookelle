@@ -62,3 +62,12 @@ body {
   border-color: var(--bk-orange);
   box-shadow: 0 0 0 0.2rem rgba(255, 138, 61, 0.25);
 }
+.bk-suggestion {
+  color: #000;
+}
+
+.bk-suggestion:hover,
+.bk-suggestion:focus {
+  background: var(--bk-blue);
+  color: #000;
+}

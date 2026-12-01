@@ -14,3 +14,8 @@ export type BookResult = {
   author: string;
   stores: StoreListing[];
 };
+export type Suggestion = {
+  id: number;
+  title: string;
+  author: string;
+};

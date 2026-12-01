@@ -27,10 +27,11 @@ def book_search(request):
 
     if query:
         books = books.filter(
-            Q(title__icontains=query) &
-            Q(author__icontains=query) &
-            Q(isbn__icontains=query)
+            Q(title__icontains=query)
+            | Q(author__icontains=query)
+            | Q(isbn__icontains=query)
         )
+    
     if town:
         books = books.filter(listings__store__town__iexact=town)
 
@@ -196,4 +197,15 @@ def fake_pay(request, order_id):
     order.status = Order.CONFIRMED
     order.save()
     return Response(OrderSerializer(order).data)
+@api_view(["GET"])
+def book_suggest(request):
+    query = request.query_params.get("q", "").strip()
+    if len(query) < 2:
+        return Response([])
+    books = (
+        Book.objects.filter(listings__stock__gt=0, title__icontains=query)
+        .distinct()
+        .order_by("title")[:8]
+    )
+    return Response([{"id": b.id, "title": b.title, "author": b.author} for b in books])
 # Create your views here.
