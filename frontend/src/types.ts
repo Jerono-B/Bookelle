@@ -19,3 +19,9 @@ export type Suggestion = {
   title: string;
   author: string;
 };
+export type User = {
+  id: number;
+  username: string;
+  email: string;
+  is_store_owner: boolean;
+};

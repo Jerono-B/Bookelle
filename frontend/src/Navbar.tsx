@@ -1,0 +1,42 @@
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "./AuthContext";
+
+export default function Navbar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  return (
+    <nav className="navbar bk-navbar mb-4">
+      <div className="container">
+        <Link to="/" className="navbar-brand mb-0 h1">
+          Bookelle
+        </Link>
+        <div className="d-flex align-items-center gap-2">
+          {user ? (
+            <>
+              <span className="fw-semibold">{user.username}</span>
+              <button
+                className="btn btn-sm btn-light"
+                onClick={() => {
+                  logout();
+                  navigate("/");
+                }}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="btn btn-sm btn-light">
+                Login
+              </Link>
+              <Link to="/register" className="btn btn-sm btn-bk">
+                Register
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </nav>
+  );
+}
