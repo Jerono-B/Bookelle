@@ -25,3 +25,33 @@ export type User = {
   email: string;
   is_store_owner: boolean;
 };
+export type CartItem = {
+  listingId: number;
+  storeId: number;
+  storeName: string;
+  town: string;
+  title: string;
+  price: string;
+  quantity: number;
+  stock: number;
+};
+
+export type OrderItem = {
+  id: number;
+  listing: number;
+  book_title: string;
+  quantity: number;
+  unit_price: string;
+};
+
+export type Order = {
+  id: number;
+  store: number;
+  store_name: string;
+  status: string;
+  payment_method: string;
+  payment_status: string;
+  total: string;
+  created_at: string;
+  items: OrderItem[];
+};

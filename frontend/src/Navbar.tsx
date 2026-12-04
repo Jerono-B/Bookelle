@@ -1,8 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import { useCart } from "./CartContext";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { count } = useCart();
   const navigate = useNavigate();
 
   return (
@@ -12,6 +14,9 @@ export default function Navbar() {
           Bookelle
         </Link>
         <div className="d-flex align-items-center gap-2">
+          <Link to="/cart" className="btn btn-sm btn-light">
+            Cart ({count})
+          </Link>
           {user ? (
             <>
               <span className="fw-semibold">{user.username}</span>

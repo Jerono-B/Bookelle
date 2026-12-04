@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { useCart } from "./CartContext";
 import type { BookResult, Suggestion } from "./types";
 
 import { API } from "./api";
@@ -10,6 +11,7 @@ export default function SearchPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [searched, setSearched] = useState(false);
+  const cart = useCart();
 
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
@@ -147,6 +149,22 @@ export default function SearchPage() {
                   <div className="text-end">
                     <span className="badge bk-price fs-6">KES {s.price}</span>
                     <div className="small">{s.stock} left</div>
+                    <button
+                      className="btn btn-sm btn-bk mt-1"
+                      onClick={() =>
+                        cart.add({
+                          listingId: s.id,
+                          storeId: s.store_id,
+                          storeName: s.store_name,
+                          town: s.town,
+                          title: book.title,
+                          price: s.price,
+                          stock: s.stock,
+                        })
+                      }
+                    >
+                      Add to cart
+                    </button>
                   </div>
                 </div>
               ))}
