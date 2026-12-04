@@ -7,6 +7,8 @@ import LoginPage from "./LoginPage";
 import RegisterPage from "./RegisterPage";
 import CartPage from "./CartPage";
 import OrderPage from "./OrderPage";
+import MyOrdersPage from "./MyOrdersPage";
+import DashboardPage from "./DashboardPage";
 
 export default function App() {
   return (
@@ -20,6 +22,8 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/cart" element={<CartPage />} />
             <Route path="/orders/:id" element={<OrderPage />} />
+            <Route path="/orders" element={<MyOrdersPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
           </Routes>
         </CartProvider>
       </AuthProvider>

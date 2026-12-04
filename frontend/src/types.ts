@@ -55,3 +55,4 @@ export type Order = {
   created_at: string;
   items: OrderItem[];
 };
+export type OwnerOrder = Order;

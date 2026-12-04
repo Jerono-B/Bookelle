@@ -71,3 +71,8 @@ body {
   background: var(--bk-blue);
   color: #000;
 }
+.bk-tab-active {
+  background: var(--bk-orange) !important;
+  color: #000 !important;
+  font-weight: 600;
+}

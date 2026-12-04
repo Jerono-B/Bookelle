@@ -17,6 +17,14 @@ export default function Navbar() {
           <Link to="/cart" className="btn btn-sm btn-light">
             Cart ({count})
           </Link>
+          {user?.is_store_owner && (
+            <Link to="/dashboard" className="btn btn-sm btn-light">
+              Dashboard
+            </Link>
+          )}
+          <Link to="/orders" className="btn btn-sm btn-light">
+            My orders
+          </Link>
           {user ? (
             <>
               <span className="fw-semibold">{user.username}</span>
