@@ -9,6 +9,7 @@ import CartPage from "./CartPage";
 import OrderPage from "./OrderPage";
 import MyOrdersPage from "./MyOrdersPage";
 import DashboardPage from "./DashboardPage";
+import HomePage from "./HomePage";
 
 export default function App() {
   return (
@@ -17,13 +18,14 @@ export default function App() {
         <CartProvider>
           <Navbar />
           <Routes>
-            <Route path="/" element={<SearchPage />} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/cart" element={<CartPage />} />
             <Route path="/orders/:id" element={<OrderPage />} />
             <Route path="/orders" element={<MyOrdersPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/search" element={<SearchPage />} />
           </Routes>
         </CartProvider>
       </AuthProvider>

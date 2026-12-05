@@ -2,11 +2,14 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
-from .models import Book, Listing, Store, Order, OrderItem
+from .models import Book, Category, Listing, Store, Order, OrderItem
 
 User = get_user_model()
 
-
+class CategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = ("id", "name", "slug")
 class StoreListingSerializer(serializers.ModelSerializer):
     store_id = serializers.IntegerField(source="store.id")
     store_name = serializers.CharField(source="store.name")
@@ -19,10 +22,11 @@ class StoreListingSerializer(serializers.ModelSerializer):
 
 class BookSearchSerializer(serializers.ModelSerializer):
     stores = serializers.SerializerMethodField()
+    category = serializers.SlugRelatedField(slug_field="slug", read_only=True)
 
     class Meta:
         model = Book
-        fields = ("id", "isbn", "title", "author", "stores")
+        fields = ("id", "isbn", "title", "author", "category", "stores")
 
     def get_stores(self, book):
         listings = [l for l in book.listings.all() if l.stock > 0]

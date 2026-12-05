@@ -10,6 +10,7 @@ from .models import Book, Listing, Order, OrderItem, Store
 from .serializers import (
     BookSearchSerializer,
     BookSerializer,
+    CategorySerializer,
     OrderCreateSerializer,
     OrderSerializer,
     OwnerListingSerializer,
@@ -22,6 +23,7 @@ from .serializers import (
 def book_search(request):
     query = request.query_params.get("q", "").strip()
     town = request.query_params.get("town", "").strip()
+    category = request.query_params.get("category", "").strip()
 
     books = Book.objects.filter(listings__stock__gt=0)
 
@@ -34,6 +36,8 @@ def book_search(request):
     
     if town:
         books = books.filter(listings__store__town__iexact=town)
+    if category:
+        books = books.filter(category__slug=category)
 
     books = books.distinct().prefetch_related("listings__store")
     return Response(BookSearchSerializer(books, many=True).data)
@@ -208,4 +212,9 @@ def book_suggest(request):
         .order_by("title")[:8]
     )
     return Response([{"id": b.id, "title": b.title, "author": b.author} for b in books])
+@api_view(["GET"])
+def category_list(request):
+    # Only categories that have at least one book in stock, so customers never click into an empty page
+    categories = Category.objects.filter(books__listings__stock__gt=0).distinct()
+    return Response(CategorySerializer(categories, many=True).data)
 # Create your views here.

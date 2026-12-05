@@ -1,0 +1,334 @@
+.hp-page {
+  --cream: #faf4e8;
+  --paper: #fffdf8;
+  --sand: #f0e4cf;
+  --accent: #b8470f;
+  --accent-dark: #933609;
+  --brown: #2e2118;
+  --ink: #2e2118;
+  --muted: #7a6a5c;
+  --line: #e8dcc8;
+  max-width: 1280px;
+  margin: 0 auto;
+  background: var(--cream);
+  color: var(--ink);
+}
+.hp-page *,
+.hp-page *::before,
+.hp-page *::after {
+  box-sizing: border-box;
+}
+.hp-page a {
+  color: inherit;
+  text-decoration: none;
+}
+.hp-page img {
+  max-width: 100%;
+  display: block;
+}
+.hp-page :focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
+}
+
+/* Hero */
+.hp-hero {
+  display: grid;
+  grid-template-columns: 260px 1fr 300px;
+  min-height: 480px;
+  border-bottom: 1px solid var(--line);
+}
+.hp-cats {
+  border-right: 1px solid var(--line);
+}
+.hp-cats a {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+.hp-cats a:hover {
+  background: var(--sand);
+  color: var(--brown);
+}
+
+.hp-carousel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 32px 48px;
+  color: #fff;
+  background-color: var(--brown);
+  background-size: cover;
+  background-position: center;
+}
+.hp-carousel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(46, 33, 24, 0.8),
+    rgba(46, 33, 24, 0) 70%
+  );
+}
+.hp-carousel-text {
+  position: relative;
+  max-width: 420px;
+}
+.hp-carousel h1 {
+  margin: 0 0 12px;
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  line-height: 1.05;
+}
+.hp-carousel p {
+  margin: 0 0 22px;
+  font-size: 1.1rem;
+}
+.hp-page .hp-cta {
+  display: inline-block;
+  padding: 12px 28px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.hp-page .hp-cta:hover {
+  background: var(--accent-dark);
+}
+
+.hp-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 64px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 2rem;
+  cursor: pointer;
+}
+.hp-arrow:hover {
+  background: rgba(0, 0, 0, 0.5);
+}
+.hp-left {
+  left: 0;
+  border-radius: 0 6px 6px 0;
+}
+.hp-right {
+  right: 0;
+  border-radius: 6px 0 0 6px;
+}
+.hp-dots {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+.hp-dots button {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+}
+.hp-dots button.on {
+  width: 24px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.hp-picks {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  border-left: 1px solid var(--line);
+}
+.hp-picks .hp-card {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 14px;
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
+/* Book cards */
+.hp-card {
+  display: block;
+  padding: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  transition: box-shadow 0.15s;
+}
+.hp-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+.hp-card img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: var(--sand);
+  border-radius: 4px;
+}
+.hp-card-info {
+  margin-top: 10px;
+}
+.hp-picks .hp-card-info {
+  margin-top: 0;
+}
+.hp-card-title {
+  margin: 0 0 2px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hp-card-author {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.hp-card-price {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+
+/* Sections */
+.hp-content {
+  padding: 8px 24px 32px;
+}
+.hp-section {
+  margin-top: 28px;
+}
+.hp-section-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--accent);
+}
+.hp-section-head h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.hp-section-head a {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--accent-dark);
+}
+.hp-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+}
+
+.hp-genres {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 12px;
+}
+.hp-genres a {
+  padding: 18px 8px;
+  text-align: center;
+  font-weight: 600;
+  background: var(--sand);
+  color: var(--brown);
+  border-radius: 6px;
+  border-bottom: 3px solid var(--accent);
+}
+.hp-genres a:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.hp-footer {
+  padding: 28px 24px;
+  text-align: center;
+  background: var(--brown);
+  color: var(--cream);
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .hp-hero {
+    grid-template-columns: 220px 1fr;
+  }
+  .hp-picks {
+    display: none;
+  }
+  .hp-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .hp-genres {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .hp-hero {
+    grid-template-columns: 1fr;
+  }
+  .hp-cats {
+    display: none;
+  }
+  .hp-carousel {
+    min-height: 320px;
+    padding: 24px;
+  }
+  .hp-content {
+    padding: 8px 12px 24px;
+  }
+  .hp-grid,
+  .hp-genres {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-page * {
+    transition: none !important;
+  }
+}
+
+body {
+  background: #faf4e8;
+}
+
+.hp-cover {
+  aspect-ratio: 2 / 3;
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+  background: var(--sand);
+  border-top: 6px solid var(--accent);
+  border-radius: 4px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--brown);
+  overflow: hidden;
+}
+.hp-card-stores {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.hp-error {
+  color: #a12622;
+  font-weight: 600;
+}
+.hp-picks .hp-cover {
+  aspect-ratio: 2 / 3;
+  font-size: 0.8rem;
+  padding: 8px;
+}

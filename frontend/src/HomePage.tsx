@@ -1,0 +1,235 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import type { BookResult } from "./types";
+import { API } from "./api";
+import "./HomePage.css";
+
+/* ---------- EDIT THIS DATA ---------- */
+// Put your pictures in public/images and use paths like "/images/book1.jpg"
+
+const categories = [
+  "Bestsellers",
+  "Fiction",
+  "Non-Fiction",
+  "Kenyan & African Authors",
+  "Children's Books",
+  "Textbooks & Academic",
+  "Business & Finance",
+  "Self-Help & Growth",
+  "Religion & Spirituality",
+  "Biographies",
+  "Stationery & Gifts",
+];
+
+interface Slide {
+  title: string;
+  subtitle: string;
+  image: string;
+}
+
+const slides: Slide[] = [
+  {
+    title: "Find your next read",
+    subtitle: "Thousands of books, delivered to you",
+    image: "/images/banner1.jpg",
+  },
+  {
+    title: "Back to school",
+    subtitle: "Textbooks and revision guides",
+    image: "/images/banner2.jpg",
+  },
+  {
+    title: "Kenyan voices",
+    subtitle: "Stories from authors at home",
+    image: "/images/banner3.jpg",
+  },
+];
+
+const genres = [
+  "Fiction",
+  "Non-Fiction",
+  "Children's",
+  "Textbooks",
+  "Business",
+  "Self-Help",
+  "Religion",
+  "Biography",
+];
+
+const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
+
+// Lowest price across the stores that still have the book in stock
+function lowestPrice(book: BookResult): number | null {
+  const prices = book.stores
+    .filter((s) => s.stock > 0)
+    .map((s) => Number(s.price));
+  return prices.length ? Math.min(...prices) : null;
+}
+const searchLink = (q: string) => `/search?q=${encodeURIComponent(q)}`;
+
+/* ---------- COMPONENTS ---------- */
+
+function BookCard({ book }: { book: BookResult }) {
+  const price = lowestPrice(book);
+  const count = book.stores.length;
+  return (
+    <Link className="hp-card" to={searchLink(book.title)}>
+      <div className="hp-cover" aria-hidden>
+        <span>{book.title}</span>
+      </div>
+      <div className="hp-card-info">
+        <p className="hp-card-title">{book.title}</p>
+        <p className="hp-card-author">{book.author}</p>
+        {price !== null && <p className="hp-card-price">From {kes(price)}</p>}
+        <p className="hp-card-stores">
+          {count} {count === 1 ? "store" : "stores"}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="hp-section">
+      <header className="hp-section-head">
+        <h2>{title}</h2>
+        <Link to="/search">See all</Link>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+export default function HomePage() {
+  const [active, setActive] = useState(0);
+  const [books, setBooks] = useState<BookResult[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch(`${API}/books/search/`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("Request failed");
+        setBooks(await res.json());
+      } catch {
+        if (!controller.signal.aborted)
+          setError("Could not load books. Is Django running?");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    })();
+    return () => controller.abort();
+  }, []);
+
+  const picks = books.slice(0, 2);
+
+  useEffect(() => {
+    const t = setInterval(
+      () => setActive((i) => (i + 1) % slides.length),
+      5000,
+    );
+    return () => clearInterval(t);
+  }, []);
+
+  const go = (d: number) =>
+    setActive((i) => (i + d + slides.length) % slides.length);
+  const slide = slides[active];
+
+  return (
+    <div className="hp-page">
+      <div className="hp-hero">
+        <aside className="hp-cats" aria-label="Categories">
+          {categories.map((c) => (
+            <Link key={c} to={searchLink(c)}>
+              {c}
+              <span aria-hidden>›</span>
+            </Link>
+          ))}
+        </aside>
+
+        <div
+          className="hp-carousel"
+          style={{ backgroundImage: `url(${slide.image})` }}
+        >
+          <div className="hp-carousel-text">
+            <h1>{slide.title}</h1>
+            <p>{slide.subtitle}</p>
+            <Link to="/search" className="hp-cta">
+              Browse books
+            </Link>
+          </div>
+          <button
+            className="hp-arrow hp-left"
+            onClick={() => go(-1)}
+            aria-label="Previous slide"
+          >
+            ‹
+          </button>
+          <button
+            className="hp-arrow hp-right"
+            onClick={() => go(1)}
+            aria-label="Next slide"
+          >
+            ›
+          </button>
+          <div className="hp-dots">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                className={i === active ? "on" : ""}
+                onClick={() => setActive(i)}
+                aria-label={`Slide ${i + 1}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="hp-picks">
+          {picks.map((b) => (
+            <BookCard key={b.id} book={b} />
+          ))}
+        </div>
+      </div>
+
+      <main className="hp-content">
+        <Section title="Browse by genre">
+          <div className="hp-genres">
+            {genres.map((g) => (
+              <Link key={g} to={searchLink(g)}>
+                {g}
+              </Link>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Available now">
+          {loading && <p>Loading books...</p>}
+          {error && <p className="hp-error">{error}</p>}
+          {!loading && !error && books.length === 0 && (
+            <p>No books are listed yet.</p>
+          )}
+          <div className="hp-grid">
+            {books.slice(0, 12).map((b) => (
+              <BookCard key={b.id} book={b} />
+            ))}
+          </div>
+        </Section>
+      </main>
+
+      <footer className="hp-footer">
+        © {new Date().getFullYear()} Bookelle
+      </footer>
+    </div>
+  );
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useCart } from "./CartContext";
 import type { BookResult, Suggestion } from "./types";
+import { useSearchParams } from "react-router-dom";
 
 import { API } from "./api";
 
@@ -12,6 +13,8 @@ export default function SearchPage() {
   const [error, setError] = useState("");
   const [searched, setSearched] = useState(false);
   const cart = useCart();
+  const [params] = useSearchParams();
+  const urlQuery = params.get("q") ?? "";
 
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
@@ -67,6 +70,11 @@ export default function SearchPage() {
       setLoading(false);
     }
   }
+  useEffect(() => {
+    setQuery(urlQuery);
+    runSearch(urlQuery);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlQuery]);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();

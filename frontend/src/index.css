@@ -14,15 +14,79 @@ body {
 }
 
 .bk-navbar {
-  background: var(--bk-orange);
+  background: #2e2118;
+  border-bottom: 3px solid #b8470f;
 }
 
 .bk-navbar .navbar-brand {
-  color: #000;
+  color: #faf4e8;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
 
+.bk-navbar .navbar-brand:hover {
+  color: #fff;
+}
+
+.bk-nav-user {
+  color: #faf4e8;
+  font-weight: 600;
+}
+
+/* Outline buttons: Cart, Dashboard, My orders, Login, Logout, Browse */
+.bk-navbar .bk-nav-btn {
+  color: #faf4e8;
+  background: transparent;
+  border: 1px solid rgba(250, 244, 232, 0.45);
+}
+
+.bk-navbar {
+  background: #b8470f;
+  border-bottom: 3px solid #933609;
+}
+
+.bk-navbar .navbar-brand {
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.bk-navbar .navbar-brand:hover {
+  color: #faf4e8;
+}
+
+.bk-nav-user {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Outline buttons: Browse, Cart, Dashboard, My orders, Login, Logout */
+.bk-navbar .bk-nav-btn {
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.bk-navbar .bk-nav-btn:hover,
+.bk-navbar .bk-nav-btn:focus-visible {
+  background: #faf4e8;
+  color: #933609;
+  border-color: #faf4e8;
+}
+
+/* The one solid button: Register */
+.bk-navbar .bk-nav-cta {
+  background: #faf4e8;
+  color: #933609;
+  border: 1px solid #faf4e8;
+  font-weight: 600;
+}
+
+.bk-navbar .bk-nav-cta:hover {
+  background: #fff;
+  color: #933609;
+  border-color: #fff;
+}
 .btn-bk {
   background: var(--bk-orange);
   border-color: var(--bk-orange);

@@ -1,5 +1,7 @@
 from django.contrib import admin
 from .models import Store, Book, Listing, Order, OrderItem
+from .models import Category
+admin.site.register(Category)
 
 
 

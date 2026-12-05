@@ -13,23 +13,26 @@ export default function Navbar() {
         <Link to="/" className="navbar-brand mb-0 h1">
           Bookelle
         </Link>
-        <div className="d-flex align-items-center gap-2">
-          <Link to="/cart" className="btn btn-sm btn-light">
+        <div className="d-flex align-items-center flex-wrap justify-content-end gap-2">
+          <Link to="/search" className="btn btn-sm bk-nav-btn">
+            Browse
+          </Link>
+          <Link to="/cart" className="btn btn-sm bk-nav-btn">
             Cart ({count})
           </Link>
           {user?.is_store_owner && (
-            <Link to="/dashboard" className="btn btn-sm btn-light">
+            <Link to="/dashboard" className="btn btn-sm bk-nav-btn">
               Dashboard
             </Link>
           )}
-          <Link to="/orders" className="btn btn-sm btn-light">
+          <Link to="/orders" className="btn btn-sm bk-nav-btn">
             My orders
           </Link>
           {user ? (
             <>
-              <span className="fw-semibold">{user.username}</span>
+              <span className="bk-nav-user">{user.username}</span>
               <button
-                className="btn btn-sm btn-light"
+                className="btn btn-sm bk-nav-btn"
                 onClick={() => {
                   logout();
                   navigate("/");
@@ -40,10 +43,10 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link to="/login" className="btn btn-sm btn-light">
+              <Link to="/login" className="btn btn-sm bk-nav-btn">
                 Login
               </Link>
-              <Link to="/register" className="btn btn-sm btn-bk">
+              <Link to="/register" className="btn btn-sm bk-nav-cta">
                 Register
               </Link>
             </>
