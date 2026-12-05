@@ -6,11 +6,12 @@ from django.db import transaction
 from rest_framework import status
 from django.conf import settings
 
-from .models import Book, Listing, Order, OrderItem, Store
+from .models import Book,BookSuggestion, Category,  Listing, Order, OrderItem, Store
 from .serializers import (
     BookSearchSerializer,
     BookSerializer,
     CategorySerializer,
+    BookSuggestionSerializer,
     OrderCreateSerializer,
     OrderSerializer,
     OwnerListingSerializer,
@@ -39,9 +40,8 @@ def book_search(request):
     if category:
         books = books.filter(category__slug=category)
 
-    books = books.distinct().prefetch_related("listings__store")
+    books = books.distinct().select_related("category").prefetch_related("listings__store")
     return Response(BookSearchSerializer(books, many=True).data)
-
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
@@ -56,6 +56,18 @@ def me(request):
 class IsStoreOwner(permissions.BasePermission):
     def has_permission(self, request, view):
         return request.user.is_authenticated and request.user.stores.exists()
+
+class BookSuggestionView(generics.ListCreateAPIView):
+    serializer_class = BookSuggestionSerializer
+    permission_classes = [IsStoreOwner]
+
+    def get_queryset(self):
+        return BookSuggestion.objects.filter(
+            store_owner=self.request.user
+        ).order_by("-created_at")
+
+    def perform_create(self, serializer):
+        serializer.save(store_owner=self.request.user)    
 
 
 class OwnerListingViewSet(viewsets.ModelViewSet):
@@ -170,7 +182,7 @@ def update_order_status(request, order_id):
     return Response(OrderSerializer(order).data)  
 
 
-class BookListCreateView(generics.ListCreateAPIView):
+class BookListView(generics.ListAPIView):
     serializer_class = BookSerializer
     permission_classes = [IsStoreOwner]
 

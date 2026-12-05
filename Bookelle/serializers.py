@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
-from .models import Book, Category, Listing, Store, Order, OrderItem
+from .models import Book, BookSuggestion, Category, Listing, Store, Order, OrderItem
 
 User = get_user_model()
 
@@ -18,6 +18,24 @@ class StoreListingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Listing
         fields = ("id", "store_id", "store_name", "town", "price", "stock")
+
+class BookSuggestionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BookSuggestion
+        fields = ("id", "title", "author", "isbn", "note", "status", "created_at")
+        read_only_fields = ("status", "created_at")
+
+    def validate_isbn(self, value):
+        cleaned = value.replace("-", "").replace(" ", "")
+        if not cleaned:
+            return ""
+        if not cleaned.isdigit() or len(cleaned) not in (10, 13):
+            raise serializers.ValidationError("ISBN must be 10 or 13 digits.")
+        if Book.objects.filter(isbn=cleaned).exists():
+            raise serializers.ValidationError(
+                "This book is already in the catalogue. Search for it and add your listing."
+            )
+        return cleaned        
 
 
 class BookSearchSerializer(serializers.ModelSerializer):
@@ -47,13 +65,16 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     is_store_owner = serializers.SerializerMethodField()
+    stores = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ("id", "username", "email", "is_store_owner")
+        fields = ("id", "username", "email", "is_store_owner", "stores")
 
     def get_is_store_owner(self, user):
         return user.stores.exists()
+    def get_stores(self, user):
+        return [{"id": s.id, "name": s.name, "town": s.town} for s in user.stores.all()]
 
 
 class OwnerListingSerializer(serializers.ModelSerializer):

@@ -53,13 +53,40 @@ class Book(models.Model):
         return f"{self.title} by {self.author}"
 
 
-class Book(models.Model):
     isbn = models.CharField(max_length=13, unique=True)
     title = models.CharField(max_length=255)
     author = models.CharField(max_length=150)
 
     def __str__(self):
         return f"{self.title} by {self.author}"
+
+class BookSuggestion(models.Model):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    STATUS_CHOICES = [
+        (PENDING, "Pending"),
+        (APPROVED, "Approved"),
+        (REJECTED, "Rejected"),
+    ]
+
+    store_owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="book_suggestions",
+    )
+    title = models.CharField(max_length=255)
+    author = models.CharField(max_length=150)
+    isbn = models.CharField(max_length=13, blank=True)
+    note = models.CharField(max_length=255, blank=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING)
+    book = models.ForeignKey(
+        Book, null=True, blank=True, on_delete=models.SET_NULL, related_name="suggestions"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.title} by {self.author} ({self.status})"    
 
 
 class Listing(models.Model):
