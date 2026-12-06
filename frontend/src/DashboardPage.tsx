@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import OwnerOrders from "./OwnerOrders";
+import OwnerListings from "./OwnerListings";
+
 
 export default function DashboardPage() {
   const { user, ready } = useAuth();
@@ -53,7 +55,7 @@ export default function DashboardPage() {
       </ul>
 
       {tab === "orders" && <OwnerOrders />}
-      {tab === "listings" && <p>Listings tab comes next (28b-2).</p>}
+      {tab === "listings" && <OwnerListings />}
     </div>
   );
 }

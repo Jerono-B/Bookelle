@@ -24,6 +24,7 @@ export type User = {
   username: string;
   email: string;
   is_store_owner: boolean;
+  stores: { id: number; name: string; town: string }[];
 };
 export type CartItem = {
   listingId: number;
@@ -56,3 +57,29 @@ export type Order = {
   items: OrderItem[];
 };
 export type OwnerOrder = Order;
+export type CatalogBook = {
+  id: number;
+  isbn: string;
+  title: string;
+  author: string;
+};
+
+export type OwnerListing = {
+  id: number;
+  store: number;
+  store_name: string;
+  book: number;
+  book_title: string;
+  price: string;
+  stock: number;
+};
+
+export type BookSuggestionItem = {
+  id: number;
+  title: string;
+  author: string;
+  isbn: string;
+  note: string;
+  status: string;
+  created_at: string;
+};
