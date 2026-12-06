@@ -7,20 +7,6 @@ import "./HomePage.css";
 /* ---------- EDIT THIS DATA ---------- */
 // Put your pictures in public/images and use paths like "/images/book1.jpg"
 
-const categories = [
-  "Bestsellers",
-  "Fiction",
-  "Non-Fiction",
-  "Kenyan & African Authors",
-  "Children's Books",
-  "Textbooks & Academic",
-  "Business & Finance",
-  "Self-Help & Growth",
-  "Religion & Spirituality",
-  "Biographies",
-  "Stationery & Gifts",
-];
-
 interface Slide {
   title: string;
   subtitle: string;
@@ -45,16 +31,7 @@ const slides: Slide[] = [
   },
 ];
 
-const genres = [
-  "Fiction",
-  "Non-Fiction",
-  "Children's",
-  "Textbooks",
-  "Business",
-  "Self-Help",
-  "Religion",
-  "Biography",
-];
+type Category = { id: number; name: string; slug: string };
 
 const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
 
@@ -65,6 +42,8 @@ function lowestPrice(book: BookResult): number | null {
     .map((s) => Number(s.price));
   return prices.length ? Math.min(...prices) : null;
 }
+const categoryLink = (slug: string) =>
+  `/search?category=${encodeURIComponent(slug)}`;
 const searchLink = (q: string) => `/search?q=${encodeURIComponent(q)}`;
 
 /* ---------- COMPONENTS ---------- */
@@ -110,6 +89,7 @@ function Section({
 export default function HomePage() {
   const [active, setActive] = useState(0);
   const [books, setBooks] = useState<BookResult[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -132,6 +112,15 @@ export default function HomePage() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`${API}/categories/`, { signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => setCategories(Array.isArray(data) ? data : []))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
   const picks = books.slice(0, 2);
 
   useEffect(() => {
@@ -150,9 +139,13 @@ export default function HomePage() {
     <div className="hp-page">
       <div className="hp-hero">
         <aside className="hp-cats" aria-label="Categories">
+          <p className="hp-cats-title">Browse categories</p>
+          {categories.length === 0 && (
+            <p className="hp-cats-empty">Categories coming soon</p>
+          )}
           {categories.map((c) => (
-            <Link key={c} to={searchLink(c)}>
-              {c}
+            <Link key={c.id} to={categoryLink(c.slug)}>
+              {c.name}
               <span aria-hidden>›</span>
             </Link>
           ))}
@@ -203,15 +196,17 @@ export default function HomePage() {
       </div>
 
       <main className="hp-content">
-        <Section title="Browse by genre">
-          <div className="hp-genres">
-            {genres.map((g) => (
-              <Link key={g} to={searchLink(g)}>
-                {g}
-              </Link>
-            ))}
-          </div>
-        </Section>
+        {categories.length > 0 && (
+          <Section title="Browse by genre">
+            <div className="hp-genres">
+              {categories.map((c) => (
+                <Link key={c.id} to={categoryLink(c.slug)}>
+                  {c.name}
+                </Link>
+              ))}
+            </div>
+          </Section>
+        )}
 
         <Section title="Available now">
           {loading && <p>Loading books...</p>}

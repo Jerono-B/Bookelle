@@ -1,20 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useCart } from "./CartContext";
 import type { BookResult, Suggestion } from "./types";
-import { useSearchParams } from "react-router-dom";
 
 import { API } from "./api";
 
+function prettify(slug: string) {
+  return slug
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
 export default function SearchPage() {
-  const [query, setQuery] = useState("");
+  const [params] = useSearchParams();
+  const urlQuery = params.get("q") ?? "";
+  const urlCategory = params.get("category") ?? "";
+
+  const [query, setQuery] = useState(urlQuery);
   const [books, setBooks] = useState<BookResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [searched, setSearched] = useState(false);
   const cart = useCart();
-  const [params] = useSearchParams();
-  const urlQuery = params.get("q") ?? "";
 
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
@@ -54,12 +63,12 @@ export default function SearchPage() {
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
-  async function runSearch(term: string) {
+  async function runSearch(term: string, category: string) {
     setLoading(true);
     setError("");
     try {
       const res = await fetch(
-        `${API}/books/search/?q=${encodeURIComponent(term)}`,
+        `${API}/books/search/?q=${encodeURIComponent(term)}&category=${encodeURIComponent(category)}`,
       );
       if (!res.ok) throw new Error("Search failed");
       setBooks(await res.json());
@@ -70,22 +79,23 @@ export default function SearchPage() {
       setLoading(false);
     }
   }
+
+  // Runs on arrival and whenever the link changes (home page category or genre click)
   useEffect(() => {
     setQuery(urlQuery);
-    runSearch(urlQuery);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlQuery]);
+    runSearch(urlQuery, urlCategory);
+  }, [urlQuery, urlCategory]);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     setOpen(false);
-    runSearch(query);
+    runSearch(query, urlCategory);
   }
 
   function pick(title: string) {
     setQuery(title);
     setOpen(false);
-    runSearch(title);
+    runSearch(title, urlCategory);
   }
 
   const shown = query.trim().length >= 2 ? suggestions : [];
@@ -93,7 +103,7 @@ export default function SearchPage() {
   return (
     <div>
       <div className="container" style={{ maxWidth: 760 }}>
-        <div ref={boxRef} className="position-relative mb-4">
+        <div ref={boxRef} className="position-relative mb-3">
           <form onSubmit={onSubmit} className="input-group">
             <input
               className="form-control form-control-lg"
@@ -132,10 +142,21 @@ export default function SearchPage() {
           )}
         </div>
 
+        {urlCategory && (
+          <p className="mb-3">
+            Browsing <strong>{prettify(urlCategory)}</strong> ·{" "}
+            <Link to="/search">Show all books</Link>
+          </p>
+        )}
+
         {loading && <p>Searching...</p>}
         {error && <div className="alert alert-danger">{error}</div>}
         {searched && !loading && books.length === 0 && (
-          <p>No stores have that book.</p>
+          <p>
+            {urlCategory
+              ? "No books in this category are in stock right now."
+              : "No stores have that book."}
+          </p>
         )}
 
         {books.map((book) => (
