@@ -15,7 +15,7 @@ interface Slide {
 
 const slides: Slide[] = [
   {
-    title: "Find your next read",
+    title: "This is the goal",
     subtitle: "Thousands of books, delivered to you",
     image: "/images/banner1.jpg",
   },
@@ -121,8 +121,6 @@ export default function HomePage() {
     return () => controller.abort();
   }, []);
 
-  const picks = books.slice(0, 2);
-
   useEffect(() => {
     const t = setInterval(
       () => setActive((i) => (i + 1) % slides.length),
@@ -186,12 +184,6 @@ export default function HomePage() {
               />
             ))}
           </div>
-        </div>
-
-        <div className="hp-picks">
-          {picks.map((b) => (
-            <BookCard key={b.id} book={b} />
-          ))}
         </div>
       </div>
 

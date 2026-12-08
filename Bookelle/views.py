@@ -41,7 +41,7 @@ def book_search(request):
         books = books.filter(category__slug=category)
 
     books = books.distinct().select_related("category").prefetch_related("listings__store")
-    return Response(BookSearchSerializer(books, many=True).data)
+    return Response(BookSearchSerializer(books, many=True, context={"request": request}).data)
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]

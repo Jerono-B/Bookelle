@@ -44,7 +44,7 @@ class BookSearchSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Book
-        fields = ("id", "isbn", "title", "author", "category", "stores")
+        fields = ("id", "isbn", "title", "cover", "author", "category", "stores")
 
     def get_stores(self, book):
         listings = [l for l in book.listings.all() if l.stock > 0]

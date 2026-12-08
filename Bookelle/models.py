@@ -41,6 +41,7 @@ class Book(models.Model):
     isbn = models.CharField(max_length=13, unique=True)
     title = models.CharField(max_length=255)
     author = models.CharField(max_length=150)
+    cover = models.ImageField(upload_to="covers/", null=True, blank=True)
     category = models.ForeignKey(
         Category,
         null=True,
