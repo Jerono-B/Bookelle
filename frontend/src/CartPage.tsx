@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { apiFetch } from "./api";
+import { API, apiFetch } from "./api";
 import { useAuth } from "./AuthContext";
 import { useCart } from "./CartContext";
 import type { Order } from "./types";
@@ -11,6 +11,17 @@ export default function CartPage() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const [placing, setPlacing] = useState<number | null>(null);
+  const [fee, setFee] = useState<number | null>(null);
+
+  // The server decides the delivery fee; the cart only displays it
+  useEffect(() => {
+    fetch(`${API}/shipping/`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.fee !== undefined) setFee(Number(data.fee));
+      })
+      .catch(() => {});
+  }, []);
 
   // Group items by store: one order per store
   const stores = new Map<number, typeof items>();
@@ -52,7 +63,7 @@ export default function CartPage() {
       <div className="container" style={{ maxWidth: 760 }}>
         <h3>Your cart</h3>
         <p>
-          Your cart is empty. <Link to="/">Find a book</Link>
+          Your cart is empty. <Link to="/search">Find a book</Link>
         </p>
       </div>
     );
@@ -64,10 +75,11 @@ export default function CartPage() {
       {error && <div className="alert alert-danger">{error}</div>}
 
       {[...stores.entries()].map(([storeId, storeItems]) => {
-        const total = storeItems.reduce(
+        const subtotal = storeItems.reduce(
           (n, i) => n + Number(i.price) * i.quantity,
           0,
         );
+        const grandTotal = subtotal + (fee ?? 0);
         return (
           <div key={storeId} className="card bk-card mb-3">
             <div className="card-header bk-card-header">
@@ -105,15 +117,30 @@ export default function CartPage() {
                   </div>
                 </div>
               ))}
-              <div className="d-flex justify-content-between align-items-center mt-3">
-                <strong>Total: KES {total.toFixed(2)}</strong>
-                <button
-                  className="btn btn-bk"
-                  disabled={placing === storeId}
-                  onClick={() => placeOrder(storeId)}
-                >
-                  {placing === storeId ? "Placing..." : "Place order"}
-                </button>
+
+              <div className="mt-3">
+                <div className="d-flex justify-content-between">
+                  <span>Books</span>
+                  <span>KES {subtotal.toFixed(2)}</span>
+                </div>
+                <div className="d-flex justify-content-between">
+                  <span>Delivery</span>
+                  <span>{fee === null ? "..." : `KES ${fee.toFixed(2)}`}</span>
+                </div>
+                <hr className="my-2" />
+                <div className="d-flex justify-content-between align-items-center">
+                  <strong>Total: KES {grandTotal.toFixed(2)}</strong>
+                  <button
+                    className="btn btn-bk"
+                    disabled={placing === storeId || fee === null}
+                    onClick={() => placeOrder(storeId)}
+                  >
+                    {placing === storeId ? "Placing..." : "Place order"}
+                  </button>
+                </div>
+                <small className="text-muted d-block mt-2">
+                  Delivery is charged once for each store you order from.
+                </small>
               </div>
             </div>
           </div>

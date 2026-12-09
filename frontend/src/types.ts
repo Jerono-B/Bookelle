@@ -64,6 +64,7 @@ export type Order = {
   total: string;
   created_at: string;
   items: OrderItem[];
+  shipping_fee?: string;
 };
 export type OwnerOrder = Order;
 export type CatalogBook = {

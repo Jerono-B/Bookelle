@@ -130,8 +130,8 @@ def place_order(request):
                     unit_price=listing.price,
                 )
                 total += listing.price * item["quantity"]
-
-            order.total = total
+            order.shipping_fee = settings.SHIPPING_FEE
+            order.total = total + order.shipping_fee
             order.save()
     except OrderError as e:
         return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
@@ -241,4 +241,8 @@ def category_list(request):
     # Only categories that have at least one book in stock, so customers never click into an empty page
     categories = Category.objects.filter(books__listings__stock__gt=0).distinct()
     return Response(CategorySerializer(categories, many=True).data)
+
+@api_view(["GET"])
+def shipping_info(request):
+    return Response({"fee": settings.SHIPPING_FEE})
 # Create your views here.

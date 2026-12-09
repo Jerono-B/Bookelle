@@ -44,6 +44,12 @@ export default function OrderPage() {
   }
   if (!order) return <div className="container">Loading...</div>;
 
+  const subtotal = order.items.reduce(
+    (n, i) => n + Number(i.unit_price) * i.quantity,
+    0,
+  );
+  const shipping = Number(order.shipping_fee ?? 0);
+
   return (
     <div className="container" style={{ maxWidth: 760 }}>
       <h3>Order #{order.id}</h3>
@@ -65,6 +71,15 @@ export default function OrderPage() {
             </div>
           ))}
           <hr />
+          <div className="d-flex justify-content-between">
+            <span>Books</span>
+            <span>KES {subtotal.toFixed(2)}</span>
+          </div>
+          <div className="d-flex justify-content-between">
+            <span>Delivery</span>
+            <span>KES {shipping.toFixed(2)}</span>
+          </div>
+          <hr className="my-2" />
           <div className="d-flex justify-content-between align-items-center">
             <strong>Total: KES {order.total}</strong>
             {order.payment_status === "unpaid" &&
@@ -80,7 +95,7 @@ export default function OrderPage() {
           </div>
         </div>
       </div>
-      <Link to="/">Continue shopping</Link>
+      <Link to="/search">Continue shopping</Link>
     </div>
   );
 }

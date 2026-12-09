@@ -46,16 +46,25 @@ export default function OwnerOrders() {
   return (
     <>
       {error && <div className="alert alert-danger">{error}</div>}
-      {orders.length === 0 && <p>No paid orders yet.</p>}
+      {orders.length === 0 && (
+        <p className="db-empty">
+          No paid orders yet. New orders appear here once a customer pays.
+        </p>
+      )}
 
       {orders.map((o) => {
         const actions = NEXT[o.status] || [];
         const closed = o.status === "delivered" || o.status === "cancelled";
+        const subtotal = o.items.reduce(
+          (n, i) => n + Number(i.unit_price) * i.quantity,
+          0,
+        );
+        const shipping = Number(o.shipping_fee ?? 0);
         return (
           <div key={o.id} className="card bk-card mb-3">
-            <div className="card-header bk-card-header d-flex justify-content-between">
+            <div className="card-header bk-card-header d-flex justify-content-between align-items-center">
               <strong>Order #{o.id}</strong>
-              <span className="badge bk-price">
+              <span className="badge bk-price" data-status={o.status}>
                 {o.status.replace("_", " ")}
               </span>
             </div>
@@ -63,7 +72,7 @@ export default function OwnerOrders() {
               {o.items.map((i) => (
                 <div
                   key={i.id}
-                  className="d-flex justify-content-between small"
+                  className="d-flex justify-content-between small py-1"
                 >
                   <span>
                     {i.quantity} × {i.book_title}
@@ -72,9 +81,17 @@ export default function OwnerOrders() {
                 </div>
               ))}
               <hr />
-              <div className="d-flex justify-content-between align-items-center">
+              <div className="d-flex justify-content-between small">
+                <span>Books</span>
+                <span>KES {subtotal.toFixed(2)}</span>
+              </div>
+              <div className="d-flex justify-content-between small">
+                <span>Delivery</span>
+                <span>KES {shipping.toFixed(2)}</span>
+              </div>
+              <div className="d-flex justify-content-between align-items-center mt-2">
                 <div>
-                  <strong>KES {o.total}</strong>
+                  <strong>Total KES {o.total}</strong>
                   <div className="small">
                     {new Date(o.created_at).toLocaleString()}
                   </div>

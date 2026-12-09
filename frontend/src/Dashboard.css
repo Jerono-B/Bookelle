@@ -1,0 +1,301 @@
+.db-page {
+  --navy: #1c2635;
+  --navy-soft: #2a3750;
+  --bg: #eef1f6;
+  --card: #ffffff;
+  --line: #dfe5ee;
+  --ink: #1d2533;
+  --muted: #667085;
+  --accent: #b8470f;
+  --accent-dark: #933609;
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  min-height: calc(100vh - 70px);
+  margin-top: -1.5rem; /* cancels the navbar's bottom margin */
+  background: var(--bg);
+  color: var(--ink);
+}
+.db-page *,
+.db-page *::before,
+.db-page *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Sidebar ---------- */
+.db-side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 26px 18px;
+  background: var(--navy);
+  color: #e8edf5;
+}
+.db-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 8px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.db-brand span {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9fb0c9;
+}
+.db-brand strong {
+  font-size: 1.15rem;
+  color: #fff;
+}
+.db-brand small {
+  color: #9fb0c9;
+}
+.db-side nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.db-side nav button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #cfd8e6;
+  text-align: left;
+  font-weight: 500;
+  cursor: pointer;
+}
+.db-side nav button:hover {
+  background: var(--navy-soft);
+  color: #fff;
+}
+.db-side nav button.on {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.db-dot {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--accent-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+.db-exit {
+  margin-top: auto;
+  padding: 8px;
+  color: #9fb0c9;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.db-exit:hover {
+  color: #fff;
+}
+
+/* ---------- Main area ---------- */
+.db-main {
+  padding: 28px 32px 48px;
+  min-width: 0;
+  max-width: 1040px;
+}
+.db-main h1 {
+  margin: 0 0 18px;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.db-empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+
+.db-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 26px;
+}
+.db-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  border-top: 4px solid var(--navy-soft);
+}
+.db-stat span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.db-stat strong {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+.db-stat.db-alert {
+  border-top-color: var(--accent);
+}
+.db-stat.db-alert strong {
+  color: var(--accent-dark);
+}
+.db-stat.db-warn {
+  border-top-color: #d99a00;
+}
+.db-stat.db-warn strong {
+  color: #8a5a00;
+}
+
+/* ---------- Restyle the shared pieces inside the dashboard ---------- */
+.db-main .bk-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+  overflow: hidden;
+}
+.db-main .bk-card-header {
+  background: #f6f8fb;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.db-main .bk-card-header h5 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.db-main .btn-bk {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.db-main .btn-bk:hover:not(:disabled) {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #fff;
+}
+.db-main .btn-outline-dark {
+  border-radius: 8px;
+  border-color: #c3cddb;
+  color: var(--ink);
+}
+.db-main .btn-outline-dark:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.db-main .btn-link {
+  color: var(--accent-dark);
+}
+.db-main .form-control,
+.db-main .form-select {
+  border: 1px solid #ccd5e1;
+  border-radius: 8px;
+}
+.db-main .form-control:focus,
+.db-main .form-select:focus {
+  border-color: var(--navy-soft);
+  box-shadow: 0 0 0 3px rgba(42, 55, 80, 0.15);
+}
+.db-main .table {
+  background: var(--card);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.db-main .table thead th {
+  background: #f6f8fb;
+  color: var(--muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+}
+.db-main .list-group-item {
+  border-color: var(--line);
+}
+.db-main h5 {
+  font-weight: 600;
+}
+
+/* Status pills */
+.db-main .bk-price {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e6ebf3;
+  color: #3a4a63;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: capitalize;
+}
+.db-main .bk-price[data-status="pending"],
+.db-main .bk-price[data-status="awaiting_payment"] {
+  background: #fff1cf;
+  color: #8a5a00;
+}
+.db-main .bk-price[data-status="confirmed"] {
+  background: #dfeafb;
+  color: #1c4a8a;
+}
+.db-main .bk-price[data-status="ready"] {
+  background: #d9f1ea;
+  color: #12614f;
+}
+.db-main .bk-price[data-status="delivered"],
+.db-main .bk-price[data-status="approved"] {
+  background: #dcf1df;
+  color: #1d6a2b;
+}
+.db-main .bk-price[data-status="cancelled"],
+.db-main .bk-price[data-status="rejected"] {
+  background: #fbe3e0;
+  color: #9b2c22;
+}
+
+/* ---------- Phones: sidebar becomes a top bar ---------- */
+@media (max-width: 860px) {
+  .db-page {
+    grid-template-columns: 1fr;
+  }
+  .db-side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 14px 16px;
+  }
+  .db-brand {
+    padding: 0;
+    border: 0;
+    flex: 1 1 100%;
+  }
+  .db-side nav {
+    flex-direction: row;
+    gap: 6px;
+  }
+  .db-side nav button {
+    width: auto;
+    gap: 8px;
+  }
+  .db-exit {
+    margin: 0 0 0 auto;
+  }
+  .db-main {
+    padding: 20px 16px 40px;
+  }
+  .db-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

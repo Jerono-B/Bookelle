@@ -457,7 +457,9 @@ export default function OwnerListings() {
                   <strong>{s.title}</strong>
                   <span className="small"> · {s.author}</span>
                 </span>
-                <span className="badge bk-price">{s.status}</span>
+                <span className="badge bk-price" data-status={s.status}>
+                  {s.status}
+                </span>
               </li>
             ))}
           </ul>
