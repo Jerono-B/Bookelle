@@ -1,20 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { user, login } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
+  // Once the account is loaded, send owners to their dashboard and customers home
+  useEffect(() => {
+    if (user) {
+      navigate(user.is_store_owner ? "/dashboard" : "/", { replace: true });
+    }
+  }, [user, navigate]);
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    setError("");
     const err = await login(username, password);
     if (err) setError(err);
-    else navigate("/");
   }
 
   return (

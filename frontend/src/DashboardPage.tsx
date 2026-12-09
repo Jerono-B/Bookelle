@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "./api";
 import { useAuth } from "./AuthContext";
 import OwnerOrders from "./OwnerOrders";
 import OwnerListings from "./OwnerListings";
+import { LOW_STOCK } from "./ownerConfig";
+import type { ListingFilter, OrderFilter } from "./ownerConfig";
 import type { Order, OwnerListing } from "./types";
 import "./Dashboard.css";
 
@@ -18,28 +20,26 @@ function asList<T>(data: unknown): T[] {
 export default function DashboardPage() {
   const { user, ready } = useAuth();
   const [tab, setTab] = useState<Tab>("orders");
+  const [orderFilter, setOrderFilter] = useState<OrderFilter>("all");
+  const [listingFilter, setListingFilter] = useState<ListingFilter>("all");
   const [orders, setOrders] = useState<Order[]>([]);
   const [listings, setListings] = useState<OwnerListing[]>([]);
 
-  // Refresh the summary tiles whenever the owner switches tab
+  const isOwner = !!user?.is_store_owner;
+
+  // Loads the numbers shown on the tiles; also called after any change
+  const refresh = useCallback(async () => {
+    const [o, l] = await Promise.all([
+      apiFetch("/owner/orders/"),
+      apiFetch("/owner/listings/"),
+    ]);
+    if (o.ok) setOrders(asList<Order>(await o.json()));
+    if (l.ok) setListings(asList<OwnerListing>(await l.json()));
+  }, []);
+
   useEffect(() => {
-    if (!user?.is_store_owner) return;
-    let cancelled = false;
-    (async () => {
-      const [o, l] = await Promise.all([
-        apiFetch("/owner/orders/"),
-        apiFetch("/owner/listings/"),
-      ]);
-      const oData = o.ok ? asList<Order>(await o.json()) : null;
-      const lData = l.ok ? asList<OwnerListing>(await l.json()) : null;
-      if (cancelled) return;
-      if (oData) setOrders(oData);
-      if (lData) setListings(lData);
-    })().catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [tab, user]);
+    if (isOwner) refresh().catch(() => {});
+  }, [isOwner, refresh]);
 
   if (!ready) return <div className="container">Loading...</div>;
 
@@ -67,9 +67,31 @@ export default function DashboardPage() {
   const toProcess = orders.filter(
     (o) => o.status === "confirmed" || o.status === "pending",
   ).length;
-  const ready_ = orders.filter((o) => o.status === "ready").length;
-  const activeListings = listings.filter((l) => l.stock > 0).length;
-  const lowStock = listings.filter((l) => l.stock <= 3).length;
+  const readyCount = orders.filter((o) => o.status === "ready").length;
+  const onSale = listings.filter((l) => l.stock > 0).length;
+  const lowStock = listings.filter((l) => l.stock < LOW_STOCK).length;
+
+  function openOrders(filter: OrderFilter) {
+    setTab("orders");
+    setOrderFilter(filter);
+  }
+  function openListings(filter: ListingFilter) {
+    setTab("listings");
+    setListingFilter(filter);
+  }
+
+  const filterLabel =
+    tab === "orders"
+      ? {
+          process: "Orders to process",
+          ready: "Orders ready for delivery",
+          all: "",
+        }[orderFilter]
+      : {
+          onsale: "Books on sale",
+          low: `Books with fewer than ${LOW_STOCK} copies`,
+          all: "",
+        }[listingFilter];
 
   return (
     <div className="db-page">
@@ -83,48 +105,84 @@ export default function DashboardPage() {
         <nav aria-label="Dashboard sections">
           <button
             className={tab === "orders" ? "on" : ""}
-            onClick={() => setTab("orders")}
+            onClick={() => openOrders("all")}
           >
             Orders
             {toProcess > 0 && <span className="db-dot">{toProcess}</span>}
           </button>
           <button
             className={tab === "listings" ? "on" : ""}
-            onClick={() => setTab("listings")}
+            onClick={() => openListings("all")}
           >
             My listings
           </button>
         </nav>
-
-        <Link to="/" className="db-exit">
-          ← Back to the shop
-        </Link>
       </aside>
 
       <main className="db-main">
         <h1>{tab === "orders" ? "Orders" : "My listings"}</h1>
 
         <section className="db-stats" aria-label="Summary">
-          <div className={toProcess > 0 ? "db-stat db-alert" : "db-stat"}>
+          <button
+            type="button"
+            className={`db-stat${toProcess > 0 ? " db-alert" : ""}${tab === "orders" && orderFilter === "process" ? " on" : ""}`}
+            onClick={() => openOrders("process")}
+          >
             <span>To process</span>
             <strong>{toProcess}</strong>
-          </div>
-          <div className="db-stat">
+            <em>View orders</em>
+          </button>
+          <button
+            type="button"
+            className={`db-stat${tab === "orders" && orderFilter === "ready" ? " on" : ""}`}
+            onClick={() => openOrders("ready")}
+          >
             <span>Ready for delivery</span>
-            <strong>{ready_}</strong>
-          </div>
-          <div className="db-stat">
+            <strong>{readyCount}</strong>
+            <em>View orders</em>
+          </button>
+          <button
+            type="button"
+            className={`db-stat${tab === "listings" && listingFilter === "onsale" ? " on" : ""}`}
+            onClick={() => openListings("onsale")}
+          >
             <span>Books on sale</span>
-            <strong>{activeListings}</strong>
-          </div>
-          <div className={lowStock > 0 ? "db-stat db-warn" : "db-stat"}>
-            <span>Low or out of stock</span>
+            <strong>{onSale}</strong>
+            <em>View books</em>
+          </button>
+          <button
+            type="button"
+            className={`db-stat${lowStock > 0 ? " db-warn" : ""}${tab === "listings" && listingFilter === "low" ? " on" : ""}`}
+            onClick={() => openListings("low")}
+          >
+            <span>Low stock (under {LOW_STOCK})</span>
             <strong>{lowStock}</strong>
-          </div>
+            <em>View books</em>
+          </button>
         </section>
 
-        {tab === "orders" && <OwnerOrders />}
-        {tab === "listings" && <OwnerListings />}
+        {filterLabel && (
+          <p className="db-filterbar">
+            Showing: <strong>{filterLabel}</strong>
+            <button
+              type="button"
+              onClick={() =>
+                tab === "orders"
+                  ? setOrderFilter("all")
+                  : setListingFilter("all")
+              }
+            >
+              Show all
+            </button>
+          </p>
+        )}
+
+        {tab === "orders" && (
+          <OwnerOrders filter={orderFilter} onChanged={refresh} />
+        )}
+        {tab === "listings" && (
+          <OwnerListings filter={listingFilter} onChanged={refresh} />
+        )}
       </main>
     </div>
   );

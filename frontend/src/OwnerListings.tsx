@@ -3,6 +3,8 @@ import type { FormEvent } from "react";
 import { apiFetch } from "./api";
 import { useAuth } from "./AuthContext";
 import type { CatalogBook, OwnerListing, BookSuggestionItem } from "./types";
+import { LOW_STOCK } from "./ownerConfig";
+import type { ListingFilter } from "./ownerConfig";
 
 async function errorText(res: Response, fallback: string) {
   const data = await res.json().catch(() => null);
@@ -45,7 +47,7 @@ function ListingRow({
   }
 
   return (
-    <tr>
+    <tr className={listing.stock < LOW_STOCK ? "db-lowrow" : undefined}>
       <td>
         <strong>{listing.book_title}</strong>
         <div className="small text-muted">{listing.store_name}</div>
@@ -86,7 +88,13 @@ function ListingRow({
 
 /* ---------- The tab ---------- */
 
-export default function OwnerListings() {
+export default function OwnerListings({
+  filter = "all",
+  onChanged,
+}: {
+  filter?: ListingFilter;
+  onChanged?: () => void;
+}) {
   const { user } = useAuth();
   const stores = user?.stores ?? [];
 
@@ -187,6 +195,7 @@ export default function OwnerListings() {
     setPrice("");
     setStock("");
     await loadListings();
+    onChanged?.();
   }
 
   async function sendSuggestion(e: FormEvent) {
@@ -214,6 +223,14 @@ export default function OwnerListings() {
     setShowSuggest(false);
     await loadSuggestions();
   }
+
+  const visible = listings.filter((l) =>
+    filter === "onsale"
+      ? l.stock > 0
+      : filter === "low"
+        ? l.stock < LOW_STOCK
+        : true,
+  );
 
   if (loading) return <p>Loading...</p>;
 
@@ -413,8 +430,12 @@ export default function OwnerListings() {
 
       {/* ---- Current listings ---- */}
       <h5 className="mb-2">My listings</h5>
-      {listings.length === 0 ? (
-        <p>You haven't listed any books yet.</p>
+      {visible.length === 0 ? (
+        <p className="db-empty">
+          {listings.length === 0
+            ? "You haven't listed any books yet."
+            : "No books in this view."}
+        </p>
       ) : (
         <div className="table-responsive mb-4">
           <table className="table align-middle">
@@ -427,18 +448,22 @@ export default function OwnerListings() {
               </tr>
             </thead>
             <tbody>
-              {listings.map((l) => (
+              {visible.map((l) => (
                 <ListingRow
                   key={l.id}
                   listing={l}
-                  onSaved={loadListings}
+                  onSaved={async () => {
+                    await loadListings();
+                    onChanged?.();
+                  }}
                   onError={setError}
                 />
               ))}
             </tbody>
           </table>
           <p className="small mb-0">
-            To stop selling a book, set its stock to 0.
+            To stop selling a book, set its stock to 0. Rows marked in amber
+            have fewer than {LOW_STOCK} copies left.
           </p>
         </div>
       )}

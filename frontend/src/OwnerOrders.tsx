@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "./api";
 import type { Order } from "./types";
+import type { OrderFilter } from "./ownerConfig";
 
 const NEXT: Record<string, { label: string; status: string }[]> = {
   confirmed: [{ label: "Mark ready", status: "ready" }],
@@ -8,7 +9,13 @@ const NEXT: Record<string, { label: string; status: string }[]> = {
   ready: [{ label: "Mark delivered", status: "delivered" }],
 };
 
-export default function OwnerOrders() {
+export default function OwnerOrders({
+  filter = "all",
+  onChanged,
+}: {
+  filter?: OrderFilter;
+  onChanged?: () => void;
+}) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -39,20 +46,31 @@ export default function OwnerOrders() {
       return;
     }
     await load();
+    onChanged?.();
   }
+
+  const visible = orders.filter((o) =>
+    filter === "process"
+      ? o.status === "confirmed" || o.status === "pending"
+      : filter === "ready"
+        ? o.status === "ready"
+        : true,
+  );
 
   if (loading) return <p>Loading...</p>;
 
   return (
     <>
       {error && <div className="alert alert-danger">{error}</div>}
-      {orders.length === 0 && (
+      {visible.length === 0 && (
         <p className="db-empty">
-          No paid orders yet. New orders appear here once a customer pays.
+          {orders.length === 0
+            ? "No paid orders yet. New orders appear here once a customer pays."
+            : "No orders in this view."}
         </p>
       )}
 
-      {orders.map((o) => {
+      {visible.map((o) => {
         const actions = NEXT[o.status] || [];
         const closed = o.status === "delivered" || o.status === "cancelled";
         const subtotal = o.items.reduce(
