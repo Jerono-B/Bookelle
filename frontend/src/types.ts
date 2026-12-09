@@ -12,6 +12,14 @@ export type BookResult = {
   isbn: string;
   title: string;
   author: string;
+  cover: string | null;
+  category: string | null;
+  description?: string;
+  genres?: string;
+  series?: string;
+  asin?: string;
+  language?: string;
+  publication_date?: string | null;
   stores: StoreListing[];
 };
 export type Suggestion = {
@@ -25,6 +33,7 @@ export type User = {
   email: string;
   is_store_owner: boolean;
   stores: { id: number; name: string; town: string }[];
+  last_name?: string;
 };
 export type CartItem = {
   listingId: number;

@@ -10,6 +10,7 @@ import OrderPage from "./OrderPage";
 import MyOrdersPage from "./MyOrdersPage";
 import DashboardPage from "./DashboardPage";
 import HomePage from "./HomePage";
+import BookPage from "./BookPage";
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
             <Route path="/orders" element={<MyOrdersPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/search" element={<SearchPage />} />
+            <Route path="/book/:id" element={<BookPage />} />
           </Routes>
         </CartProvider>
       </AuthProvider>

@@ -23,5 +23,6 @@ urlpatterns = [
     path("books/suggest/", views.book_suggest, name="book-suggest"),
     path("categories/", views.category_list, name="category-list"),
     path("book-suggestions/", views.BookSuggestionView.as_view(), name="book-suggestions"),
+    path("books/<int:book_id>/", views.book_detail, name="book-detail"),
     
 ]

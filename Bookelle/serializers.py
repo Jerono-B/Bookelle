@@ -50,7 +50,12 @@ class BookSearchSerializer(serializers.ModelSerializer):
         listings = [l for l in book.listings.all() if l.stock > 0]
         listings.sort(key=lambda l: l.price)
         return StoreListingSerializer(listings, many=True).data
-
+    
+class BookDetailSerializer(BookSearchSerializer):
+    class Meta(BookSearchSerializer.Meta):
+        fields = BookSearchSerializer.Meta.fields + (
+            "description", "genres", "series", "asin", "language", "publication_date",
+        )
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, validators=[validate_password])

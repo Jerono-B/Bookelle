@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useCart } from "./CartContext";
 import type { BookResult, Suggestion } from "./types";
-
 import { API } from "./api";
+import "./SearchPage.css";
+
+type Category = { id: number; name: string; slug: string };
 
 function prettify(slug: string) {
   return slug
@@ -20,14 +21,22 @@ export default function SearchPage() {
 
   const [query, setQuery] = useState(urlQuery);
   const [books, setBooks] = useState<BookResult[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [searched, setSearched] = useState(false);
-  const cart = useCart();
 
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+
+  // Categories for the chips row
+  useEffect(() => {
+    fetch(`${API}/categories/`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => setCategories(Array.isArray(data) ? data : []))
+      .catch(() => {});
+  }, []);
 
   // Ask Django for suggestions, 250ms after the user stops typing
   useEffect(() => {
@@ -80,7 +89,7 @@ export default function SearchPage() {
     }
   }
 
-  // Runs on arrival and whenever the link changes (home page category or genre click)
+  // Runs on arrival and whenever the link changes
   useEffect(() => {
     setQuery(urlQuery);
     runSearch(urlQuery, urlCategory);
@@ -99,107 +108,139 @@ export default function SearchPage() {
   }
 
   const shown = query.trim().length >= 2 ? suggestions : [];
+  const activeCategoryName =
+    categories.find((c) => c.slug === urlCategory)?.name ??
+    (urlCategory ? prettify(urlCategory) : "");
 
   return (
-    <div>
-      <div className="container" style={{ maxWidth: 760 }}>
-        <div ref={boxRef} className="position-relative mb-3">
-          <form onSubmit={onSubmit} className="input-group">
-            <input
-              className="form-control form-control-lg"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setOpen(true);
-              }}
-              onFocus={() => setOpen(true)}
-              onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-              placeholder="Search by title, author or ISBN"
-              autoComplete="off"
-            />
-            <button type="submit" className="btn btn-bk px-4">
-              Search
-            </button>
-          </form>
-
-          {open && shown.length > 0 && (
-            <div
-              className="list-group position-absolute w-100 shadow"
-              style={{ zIndex: 10 }}
-            >
-              {shown.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className="list-group-item list-group-item-action bk-suggestion"
-                  onClick={() => pick(s.title)}
-                >
-                  <strong>{s.title}</strong>
-                  <span className="small"> · {s.author}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {urlCategory && (
-          <p className="mb-3">
-            Browsing <strong>{prettify(urlCategory)}</strong> ·{" "}
-            <Link to="/search">Show all books</Link>
-          </p>
-        )}
-
-        {loading && <p>Searching...</p>}
-        {error && <div className="alert alert-danger">{error}</div>}
-        {searched && !loading && books.length === 0 && (
+    <div className="sp-page">
+      {/* ---- Search banner ---- */}
+      <section className="sp-banner">
+        <div className="sp-wrap">
+          <h1>{activeCategoryName ? activeCategoryName : "Find a book"}</h1>
           <p>
-            {urlCategory
-              ? "No books in this category are in stock right now."
-              : "No stores have that book."}
+            {activeCategoryName
+              ? "Every book in this category, with prices from bookstores across Kenya."
+              : "Search by title, author or ISBN, and order them with one click from any  bookstores across Kenya."}
+          </p>
+
+          <div ref={boxRef} className="sp-searchbox">
+            <form onSubmit={onSubmit} className="sp-form" role="search">
+              <input
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setOpen(true);
+                }}
+                onFocus={() => setOpen(true)}
+                onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+                placeholder="Search by title, author or ISBN"
+                autoComplete="off"
+                aria-label="Search books"
+              />
+              <button type="submit">Search</button>
+            </form>
+
+            {open && shown.length > 0 && (
+              <div className="sp-suggest">
+                {shown.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => pick(s.title)}
+                  >
+                    <strong>{s.title}</strong>
+                    <span> · {s.author}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <div className="sp-wrap sp-body">
+        {/* ---- Category chips ---- */}
+        {categories.length > 0 && (
+          <nav className="sp-chips" aria-label="Categories">
+            <Link to="/search" className={!urlCategory ? "on" : ""}>
+              All books
+            </Link>
+            {categories.map((c) => (
+              <Link
+                key={c.id}
+                to={`/search?category=${encodeURIComponent(c.slug)}`}
+                className={urlCategory === c.slug ? "on" : ""}
+              >
+                {c.name}
+              </Link>
+            ))}
+          </nav>
+        )}
+
+        {/* ---- Status ---- */}
+        {error && <div className="sp-alert">{error}</div>}
+
+        {loading && (
+          <div aria-label="Loading results">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="sp-skeleton" />
+            ))}
+          </div>
+        )}
+
+        {searched && !loading && !error && (
+          <p className="sp-count">
+            {books.length === 0
+              ? urlCategory
+                ? "No books in this category are in stock right now."
+                : "No stores have that book. Try a different title or author."
+              : `${books.length} ${books.length === 1 ? "book" : "books"} found`}
           </p>
         )}
 
-        {books.map((book) => (
-          <div key={book.id} className="card bk-card mb-3">
-            <div className="card-header bk-card-header">
-              <h5 className="mb-0">{book.title}</h5>
-              <small>by {book.author}</small>
-            </div>
-            <div className="card-body py-2">
-              {book.stores.map((s) => (
-                <div
-                  key={s.id}
-                  className="bk-store-row d-flex justify-content-between align-items-center py-2"
-                >
-                  <div>
-                    <strong>{s.store_name}</strong>
-                    <div className="small">{s.town}</div>
+        {/* ---- Results: one card per book ---- */}
+        {!loading &&
+          books.map((book) => {
+            const prices = book.stores.map((s) => Number(s.price));
+            const lowest = prices.length ? Math.min(...prices) : null;
+            const count = book.stores.length;
+            return (
+              <article key={book.id} className="sp-book sp-result">
+                {book.cover ? (
+                  <img
+                    className="sp-cover"
+                    src={book.cover}
+                    alt={`Cover of ${book.title}`}
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="sp-cover sp-cover-empty" aria-hidden>
+                    <span>{book.title}</span>
                   </div>
-                  <div className="text-end">
-                    <span className="badge bk-price fs-6">KES {s.price}</span>
-                    <div className="small">{s.stock} left</div>
-                    <button
-                      className="btn btn-sm btn-bk mt-1"
-                      onClick={() =>
-                        cart.add({
-                          listingId: s.id,
-                          storeId: s.store_id,
-                          storeName: s.store_name,
-                          town: s.town,
-                          title: book.title,
-                          price: s.price,
-                          stock: s.stock,
-                        })
-                      }
-                    >
-                      Add to cart
-                    </button>
+                )}
+
+                <div className="sp-info">
+                  <h2>{book.title}</h2>
+                  <p className="sp-author">by {book.author}</p>
+                  <p className="sp-isbn">ISBN {book.isbn}</p>
+                  <div className="sp-meta">
+                    {lowest !== null && (
+                      <span className="sp-from">
+                        From KES {lowest.toLocaleString("en-KE")}
+                      </span>
+                    )}
+                    <span className="sp-storecount">
+                      in stock at {count} {count === 1 ? "store" : "stores"}
+                    </span>
                   </div>
+                  <Link to={`/book/${book.id}`} className="sp-view">
+                    View
+                  </Link>
                 </div>
-              ))}
-            </div>
-          </div>
-        ))}
+              </article>
+            );
+          })}
       </div>
     </div>
   );

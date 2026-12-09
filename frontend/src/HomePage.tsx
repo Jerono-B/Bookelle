@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "./AuthContext";
 import type { BookResult } from "./types";
 import { API } from "./api";
 import "./HomePage.css";
@@ -15,18 +16,18 @@ interface Slide {
 
 const slides: Slide[] = [
   {
-    title: "This is the goal",
-    subtitle: "Thousands of books, delivered to you",
+    title: "Every Kenyan bookstore, one search",
+    subtitle: "Compare prices and find the book you want",
     image: "/images/banner1.jpg",
   },
   {
     title: "Back to school",
-    subtitle: "Textbooks and revision guides",
+    subtitle: "Textbooks and revision guides from stores near you",
     image: "/images/banner2.jpg",
   },
   {
     title: "Kenyan voices",
-    subtitle: "Stories from authors at home",
+    subtitle: "Discover stories from authors at home",
     image: "/images/banner3.jpg",
   },
 ];
@@ -52,10 +53,14 @@ function BookCard({ book }: { book: BookResult }) {
   const price = lowestPrice(book);
   const count = book.stores.length;
   return (
-    <Link className="hp-card" to={searchLink(book.title)}>
-      <div className="hp-cover" aria-hidden>
-        <span>{book.title}</span>
-      </div>
+    <Link className="hp-card" to={`/book/${book.id}`}>
+      {book.cover ? (
+        <img src={book.cover} alt={`Cover of ${book.title}`} loading="lazy" />
+      ) : (
+        <div className="hp-cover" aria-hidden>
+          <span>{book.title}</span>
+        </div>
+      )}
       <div className="hp-card-info">
         <p className="hp-card-title">{book.title}</p>
         <p className="hp-card-author">{book.author}</p>
@@ -87,6 +92,8 @@ function Section({
 }
 
 export default function HomePage() {
+  const { user, ready } = useAuth();
+  const displayName = user ? user.last_name?.trim() || user.username : "";
   const [active, setActive] = useState(0);
   const [books, setBooks] = useState<BookResult[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -135,6 +142,25 @@ export default function HomePage() {
 
   return (
     <div className="hp-page">
+      {ready && user && (
+        <div className="hp-welcome">
+          <h2>Welcome back, {displayName}</h2>
+          <p>
+            {user.is_store_owner ? (
+              <>
+                Your shelves are waiting.{" "}
+                <Link to="/dashboard">Check your orders and listings</Link>
+              </>
+            ) : (
+              <>
+                To your literary haven!! Get your next read{" "}
+                <Link to="/search">with one click😉</Link>.
+              </>
+            )}
+          </p>
+        </div>
+      )}
+
       <div className="hp-hero">
         <aside className="hp-cats" aria-label="Categories">
           <p className="hp-cats-title">Browse categories</p>
@@ -151,7 +177,9 @@ export default function HomePage() {
 
         <div
           className="hp-carousel"
-          style={{ backgroundImage: `url(${slide.image})` }}
+          style={{
+            backgroundImage: `url(${slide.image}), linear-gradient(135deg, #2e2118, #8a3a0e)`,
+          }}
         >
           <div className="hp-carousel-text">
             <h1>{slide.title}</h1>

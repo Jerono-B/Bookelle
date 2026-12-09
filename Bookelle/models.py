@@ -42,6 +42,15 @@ class Book(models.Model):
     title = models.CharField(max_length=255)
     author = models.CharField(max_length=150)
     cover = models.ImageField(upload_to="covers/", null=True, blank=True)
+    description = models.TextField(blank=True)
+    genres = models.CharField(
+    max_length=200, blank=True,
+    help_text="Comma-separated, e.g. Classics, Fantasy, Horror",
+)
+    series = models.CharField(max_length=150, blank=True)
+    asin = models.CharField("ASIN", max_length=10, blank=True)
+    language = models.CharField(max_length=50, default="English")
+    publication_date = models.DateField(null=True, blank=True)
     category = models.ForeignKey(
         Category,
         null=True,

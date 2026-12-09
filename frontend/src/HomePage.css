@@ -367,3 +367,24 @@ body {
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+.hp-welcome {
+  margin: 0 0 20px;
+  padding: 18px 24px;
+  background: var(--sand);
+  border-left: 6px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+}
+.hp-welcome h2 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+.hp-welcome p {
+  margin: 0;
+  color: var(--muted);
+}
+.hp-page .hp-welcome a {
+  color: var(--accent-dark);
+  font-weight: 600;
+  text-decoration: underline;
+}

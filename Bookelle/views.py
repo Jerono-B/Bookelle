@@ -18,6 +18,7 @@ from .serializers import (
     RegisterSerializer,
     UserSerializer,
     OrderStatusSerializer,
+    BookDetailSerializer,
 )
 
 @api_view(["GET"])
@@ -46,6 +47,17 @@ class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
 
+@api_view(["GET"])
+def book_detail(request, book_id):
+    try:
+        book = (
+            Book.objects.select_related("category")
+            .prefetch_related("listings__store")
+            .get(id=book_id)
+        )
+    except Book.DoesNotExist:
+        return Response({"detail": "Book not found."}, status=status.HTTP_404_NOT_FOUND)
+    return Response(BookDetailSerializer(book, context={"request": request}).data)
 
 @api_view(["GET"])
 @permission_classes([permissions.IsAuthenticated])
