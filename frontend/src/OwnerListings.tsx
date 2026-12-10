@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { apiFetch } from "./api";
 import { useAuth } from "./AuthContext";
-import type { CatalogBook, OwnerListing, BookSuggestionItem } from "./types";
+import type { CatalogBook, OwnerListing } from "./types";
 import { LOW_STOCK } from "./ownerConfig";
 import type { ListingFilter } from "./ownerConfig";
 
@@ -91,15 +91,16 @@ function ListingRow({
 export default function OwnerListings({
   filter = "all",
   onChanged,
+  onOpenSuggestions,
 }: {
   filter?: ListingFilter;
   onChanged?: () => void;
+  onOpenSuggestions?: () => void;
 }) {
   const { user } = useAuth();
   const stores = user?.stores ?? [];
 
   const [listings, setListings] = useState<OwnerListing[]>([]);
-  const [suggestions, setSuggestions] = useState<BookSuggestionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -112,13 +113,6 @@ export default function OwnerListings({
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
 
-  // suggestion form
-  const [showSuggest, setShowSuggest] = useState(false);
-  const [sTitle, setSTitle] = useState("");
-  const [sAuthor, setSAuthor] = useState("");
-  const [sIsbn, setSIsbn] = useState("");
-  const [sNote, setSNote] = useState("");
-
   async function loadListings() {
     const res = await apiFetch("/owner/listings/");
     if (res.ok) {
@@ -129,18 +123,8 @@ export default function OwnerListings({
     }
   }
 
-  async function loadSuggestions() {
-    const res = await apiFetch("/book-suggestions/");
-    if (res.ok) {
-      const data = await res.json();
-      setSuggestions(Array.isArray(data) ? data : (data.results ?? []));
-    }
-  }
-
   useEffect(() => {
-    Promise.all([loadListings(), loadSuggestions()]).finally(() =>
-      setLoading(false),
-    );
+    loadListings().finally(() => setLoading(false));
   }, []);
 
   // Keep the store choice valid once the user's stores are known
@@ -196,32 +180,6 @@ export default function OwnerListings({
     setStock("");
     await loadListings();
     onChanged?.();
-  }
-
-  async function sendSuggestion(e: FormEvent) {
-    e.preventDefault();
-    setError("");
-    setMessage("");
-    const res = await apiFetch("/book-suggestions/", {
-      method: "POST",
-      body: JSON.stringify({
-        title: sTitle,
-        author: sAuthor,
-        isbn: sIsbn,
-        note: sNote,
-      }),
-    });
-    if (!res.ok) {
-      setError(await errorText(res, "Could not send your suggestion."));
-      return;
-    }
-    setMessage("Thanks! Bookelle will review your suggestion.");
-    setSTitle("");
-    setSAuthor("");
-    setSIsbn("");
-    setSNote("");
-    setShowSuggest(false);
-    await loadSuggestions();
   }
 
   const visible = listings.filter((l) =>
@@ -293,7 +251,7 @@ export default function OwnerListings({
                 <button
                   type="button"
                   className="btn btn-link btn-sm p-0 align-baseline"
-                  onClick={() => setShowSuggest((v) => !v)}
+                  onClick={onOpenSuggestions}
                 >
                   Suggest it to Bookelle
                 </button>
@@ -372,62 +330,6 @@ export default function OwnerListings({
         </div>
       </div>
 
-      {/* ---- Suggest a book ---- */}
-      {showSuggest && (
-        <form onSubmit={sendSuggestion} className="card bk-card mb-4">
-          <div className="card-header bk-card-header">
-            <h5 className="mb-0">Suggest a book</h5>
-          </div>
-          <div className="card-body">
-            <p className="small">
-              Only Bookelle adds books to the catalogue, so each book exists
-              once. Send the details and we'll review them.
-            </p>
-            <div className="row g-2">
-              <div className="col-12 col-md-6">
-                <input
-                  className="form-control"
-                  placeholder="Title"
-                  required
-                  value={sTitle}
-                  onChange={(e) => setSTitle(e.target.value)}
-                />
-              </div>
-              <div className="col-12 col-md-6">
-                <input
-                  className="form-control"
-                  placeholder="Author"
-                  required
-                  value={sAuthor}
-                  onChange={(e) => setSAuthor(e.target.value)}
-                />
-              </div>
-              <div className="col-12 col-md-6">
-                <input
-                  className="form-control"
-                  placeholder="ISBN (10 or 13 digits, if you know it)"
-                  value={sIsbn}
-                  onChange={(e) => setSIsbn(e.target.value)}
-                />
-              </div>
-              <div className="col-12 col-md-6">
-                <input
-                  className="form-control"
-                  placeholder="Note (optional)"
-                  value={sNote}
-                  onChange={(e) => setSNote(e.target.value)}
-                />
-              </div>
-              <div className="col-12">
-                <button type="submit" className="btn btn-bk">
-                  Send suggestion
-                </button>
-              </div>
-            </div>
-          </div>
-        </form>
-      )}
-
       {/* ---- Current listings ---- */}
       <h5 className="mb-2">My listings</h5>
       {visible.length === 0 ? (
@@ -466,29 +368,6 @@ export default function OwnerListings({
             have fewer than {LOW_STOCK} copies left.
           </p>
         </div>
-      )}
-
-      {/* ---- Suggestions the owner has sent ---- */}
-      {suggestions.length > 0 && (
-        <>
-          <h5 className="mb-2">My suggestions</h5>
-          <ul className="list-group mb-4">
-            {suggestions.map((s) => (
-              <li
-                key={s.id}
-                className="list-group-item d-flex justify-content-between align-items-center"
-              >
-                <span>
-                  <strong>{s.title}</strong>
-                  <span className="small"> · {s.author}</span>
-                </span>
-                <span className="badge bk-price" data-status={s.status}>
-                  {s.status}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
       )}
     </>
   );
