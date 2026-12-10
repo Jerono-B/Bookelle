@@ -45,7 +45,6 @@ function lowestPrice(book: BookResult): number | null {
 }
 const categoryLink = (slug: string) =>
   `/search?category=${encodeURIComponent(slug)}`;
-const searchLink = (q: string) => `/search?q=${encodeURIComponent(q)}`;
 
 /* ---------- COMPONENTS ---------- */
 
@@ -243,7 +242,7 @@ export default function HomePage() {
       </main>
 
       <footer className="hp-footer">
-        © {new Date().getFullYear()} Bookelle
+        © {new Date().getFullYear()} Fridah Bookelle. All rights reserved.
       </footer>
     </div>
   );
