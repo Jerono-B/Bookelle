@@ -32,6 +32,7 @@ export type User = {
   username: string;
   email: string;
   is_store_owner: boolean;
+  is_admin: boolean;
   stores: { id: number; name: string; town: string }[];
   last_name?: string;
 };
@@ -92,4 +93,47 @@ export type BookSuggestionItem = {
   note: string;
   status: string;
   created_at: string;
+};
+
+export type ManageSummary = {
+  pending_suggestions: number;
+  books: number;
+  uncategorised_books: number;
+  categories: number;
+  stores: number;
+};
+
+export type AdminCategory = {
+  id: number;
+  name: string;
+  slug: string;
+  book_count: number;
+};
+
+export type AdminSuggestion = {
+  id: number;
+  title: string;
+  author: string;
+  isbn: string;
+  note: string;
+  status: string;
+  owner: string;
+  stores: string[];
+  created_at: string;
+};
+
+export type AdminBook = {
+  id: number;
+  isbn: string;
+  title: string;
+  author: string;
+  cover: string | null;
+  description: string;
+  genres: string;
+  series: string;
+  asin: string;
+  language: string;
+  publication_date: string | null;
+  category: number | null;
+  category_name: string | null;
 };

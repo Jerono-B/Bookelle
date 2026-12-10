@@ -343,3 +343,29 @@ button.db-stat.on {
     transform: none;
   }
 }
+
+/* Filter chips (admin suggestions) */
+.db-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.db-chips button {
+  padding: 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.db-chips button:hover {
+  border-color: var(--accent);
+}
+.db-chips button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}

@@ -14,11 +14,14 @@ from .serializers import (
     BookSuggestionSerializer,
     OrderCreateSerializer,
     OrderSerializer,
-    OwnerListingSerializer,
+   OwnerListingSerializer,
     RegisterSerializer,
     UserSerializer,
     OrderStatusSerializer,
     BookDetailSerializer,
+    AdminBookSerializer,
+    AdminCategorySerializer,
+    AdminSuggestionSerializer
 )
 
 @api_view(["GET"])
@@ -245,4 +248,118 @@ def category_list(request):
 @api_view(["GET"])
 def shipping_info(request):
     return Response({"fee": settings.SHIPPING_FEE})
+
+class IsSiteAdmin(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return bool(
+            request.user and request.user.is_authenticated and request.user.is_superuser
+        )
+
+
+@api_view(["GET"])
+@permission_classes([IsSiteAdmin])
+def manage_summary(request):
+    return Response({
+        "pending_suggestions": BookSuggestion.objects.filter(status=BookSuggestion.PENDING).count(),
+        "books": Book.objects.count(),
+        "uncategorised_books": Book.objects.filter(category__isnull=True).count(),
+        "categories": Category.objects.count(),
+        "stores": Store.objects.count(),
+    })
+
+
+class ManageBookListCreateView(generics.ListCreateAPIView):
+    serializer_class = AdminBookSerializer
+    permission_classes = [IsSiteAdmin]
+
+    def get_queryset(self):
+        books = Book.objects.select_related("category").order_by("-id")
+        q = self.request.query_params.get("q", "").strip()
+        if q:
+            books = books.filter(
+                Q(title__icontains=q) | Q(author__icontains=q) | Q(isbn__icontains=q)
+            )
+        if self.request.query_params.get("uncategorised"):
+            books = books.filter(category__isnull=True)
+        return books[:60]  # newest 60; search to find others
+
+
+class ManageBookDetailView(generics.RetrieveUpdateAPIView):
+    serializer_class = AdminBookSerializer
+    permission_classes = [IsSiteAdmin]
+    queryset = Book.objects.select_related("category")
+
+
+class ManageCategoryListCreateView(generics.ListCreateAPIView):
+    serializer_class = AdminCategorySerializer
+    permission_classes = [IsSiteAdmin]
+    queryset = Category.objects.all()
+
+
+class ManageCategoryDetailView(generics.RetrieveUpdateAPIView):
+    serializer_class = AdminCategorySerializer
+    permission_classes = [IsSiteAdmin]
+    queryset = Category.objects.all()
+
+
+class ManageSuggestionListView(generics.ListAPIView):
+    serializer_class = AdminSuggestionSerializer
+    permission_classes = [IsSiteAdmin]
+
+    def get_queryset(self):
+        qs = (
+            BookSuggestion.objects.select_related("store_owner")
+            .prefetch_related("store_owner__stores")
+            .order_by("-created_at")
+        )
+        wanted = self.request.query_params.get("status", "").strip()
+        if wanted:
+            qs = qs.filter(status=wanted)
+        return qs
+
+
+@api_view(["POST"])
+@permission_classes([IsSiteAdmin])
+def suggestion_approve(request, suggestion_id):
+    try:
+        s = BookSuggestion.objects.get(id=suggestion_id)
+    except BookSuggestion.DoesNotExist:
+        return Response({"detail": "Suggestion not found."}, status=status.HTTP_404_NOT_FOUND)
+    if s.status != BookSuggestion.PENDING:
+        return Response({"detail": "This suggestion was already handled."}, status=status.HTTP_400_BAD_REQUEST)
+
+    isbn = str(request.data.get("isbn") or s.isbn).replace("-", "").replace(" ", "")
+    if not isbn.isdigit() or len(isbn) not in (10, 13):
+        return Response({"detail": "Enter a valid 10 or 13 digit ISBN."}, status=status.HTTP_400_BAD_REQUEST)
+
+    category = None
+    category_id = request.data.get("category")
+    if category_id:
+        category = Category.objects.filter(id=category_id).first()
+        if category is None:
+            return Response({"detail": "That category does not exist."}, status=status.HTTP_400_BAD_REQUEST)
+
+    book, _ = Book.objects.get_or_create(
+        isbn=isbn,
+        defaults={"title": s.title, "author": s.author, "category": category},
+    )
+    s.isbn = isbn
+    s.book = book
+    s.status = BookSuggestion.APPROVED
+    s.save()
+    return Response(AdminSuggestionSerializer(s).data)
+
+
+@api_view(["POST"])
+@permission_classes([IsSiteAdmin])
+def suggestion_reject(request, suggestion_id):
+    try:
+        s = BookSuggestion.objects.get(id=suggestion_id)
+    except BookSuggestion.DoesNotExist:
+        return Response({"detail": "Suggestion not found."}, status=status.HTTP_404_NOT_FOUND)
+    if s.status != BookSuggestion.PENDING:
+        return Response({"detail": "This suggestion was already handled."}, status=status.HTTP_400_BAD_REQUEST)
+    s.status = BookSuggestion.REJECTED
+    s.save()
+    return Response(AdminSuggestionSerializer(s).data)
 # Create your views here.

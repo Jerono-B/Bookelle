@@ -25,5 +25,14 @@ urlpatterns = [
     path("book-suggestions/", views.BookSuggestionView.as_view(), name="book-suggestions"),
     path("books/<int:book_id>/", views.book_detail, name="book-detail"),
     path("shipping/", views.shipping_info, name="shipping-info"),
+    path("manage/summary/", views.manage_summary, name="manage-summary"),
+    path("manage/books/", views.ManageBookListCreateView.as_view(), name="manage-books"),
+    path("manage/books/<int:pk>/", views.ManageBookDetailView.as_view(), name="manage-book"),
+    path("manage/categories/", views.ManageCategoryListCreateView.as_view(), name="manage-categories"),
+    path("manage/categories/<int:pk>/", views.ManageCategoryDetailView.as_view(), name="manage-category"),
+    path("manage/suggestions/", views.ManageSuggestionListView.as_view(), name="manage-suggestions"),
+    path("manage/suggestions/<int:suggestion_id>/approve/", views.suggestion_approve, name="suggestion-approve"),
+    path("manage/suggestions/<int:suggestion_id>/reject/", views.suggestion_reject, name="suggestion-reject"),
+    
     
 ]

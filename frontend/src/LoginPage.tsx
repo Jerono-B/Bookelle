@@ -13,7 +13,10 @@ export default function LoginPage() {
   // Once the account is loaded, send owners to their dashboard and customers home
   useEffect(() => {
     if (user) {
-      navigate(user.is_store_owner ? "/dashboard" : "/", { replace: true });
+      navigate(
+        user.is_admin ? "/manage" : user.is_store_owner ? "/dashboard" : "/",
+        { replace: true },
+      );
     }
   }, [user, navigate]);
 

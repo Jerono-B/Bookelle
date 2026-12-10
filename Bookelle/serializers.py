@@ -1,10 +1,62 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
-
+from django.utils.text import slugify
 from .models import Book, BookSuggestion, Category, Listing, Store, Order, OrderItem
 
 User = get_user_model()
+
+class AdminBookSerializer(serializers.ModelSerializer):
+    isbn = serializers.CharField(max_length=20)
+    category_name = serializers.CharField(source="category.name", read_only=True, default=None)
+
+    class Meta:
+        model = Book
+        fields = (
+            "id", "isbn", "title", "author", "cover", "description", "genres",
+            "series", "asin", "language", "publication_date", "category", "category_name",
+        )
+
+    def validate_isbn(self, value):
+        cleaned = value.replace("-", "").replace(" ", "")
+        if not cleaned.isdigit() or len(cleaned) not in (10, 13):
+            raise serializers.ValidationError("ISBN must be 10 or 13 digits.")
+        others = Book.objects.filter(isbn=cleaned)
+        if self.instance:
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
+            raise serializers.ValidationError("A book with this ISBN already exists.")
+        return cleaned
+
+
+class AdminCategorySerializer(serializers.ModelSerializer):
+    book_count = serializers.IntegerField(source="books.count", read_only=True)
+
+    class Meta:
+        model = Category
+        fields = ("id", "name", "slug", "book_count")
+        read_only_fields = ("slug",)
+
+    def validate_name(self, value):
+        others = Category.objects.filter(slug=slugify(value))
+        if self.instance:
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
+            raise serializers.ValidationError("A category with a very similar name already exists.")
+        return value
+
+
+class AdminSuggestionSerializer(serializers.ModelSerializer):
+    owner = serializers.CharField(source="store_owner.username", read_only=True)
+    stores = serializers.SerializerMethodField()
+
+    class Meta:
+        model = BookSuggestion
+        fields = ("id", "title", "author", "isbn", "note", "status", "owner", "stores", "created_at")
+
+    def get_stores(self, suggestion):
+        return [s.name for s in suggestion.store_owner.stores.all()]
+
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
@@ -70,17 +122,21 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     is_store_owner = serializers.SerializerMethodField()
+    is_admin = serializers.SerializerMethodField()
     stores = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ("id", "username", "email", "is_store_owner", "stores")
+        fields = ("id", "username", "email", "is_store_owner", "is_admin", "stores")
 
     def get_is_store_owner(self, user):
         return user.stores.exists()
+
+    def get_is_admin(self, user):
+        return user.is_superuser
+
     def get_stores(self, user):
         return [{"id": s.id, "name": s.name, "town": s.town} for s in user.stores.all()]
-
 
 class OwnerListingSerializer(serializers.ModelSerializer):
     book_title = serializers.CharField(source="book.title", read_only=True)

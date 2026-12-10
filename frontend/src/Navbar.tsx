@@ -6,32 +6,41 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const { count } = useCart();
   const navigate = useNavigate();
-  const isOwner = !!user?.is_store_owner;
+  const isAdmin = !!user?.is_admin;
+  const isOwner = !!user?.is_store_owner && !isAdmin;
+
+  function signOut() {
+    logout();
+    navigate("/");
+  }
 
   return (
     <nav className="navbar bk-navbar mb-4">
       <div className="container">
         <Link
-          to={isOwner ? "/dashboard" : "/"}
+          to={isAdmin ? "/manage" : isOwner ? "/dashboard" : "/"}
           className="navbar-brand mb-0 h1"
         >
           Bookelle
         </Link>
         <div className="d-flex align-items-center flex-wrap justify-content-end gap-2">
-          {isOwner ? (
-            /* Store owners only see owner things */
+          {isAdmin ? (
+            <>
+              <Link to="/manage" className="btn btn-sm bk-nav-btn">
+                Admin
+              </Link>
+              <span className="bk-nav-user">{user?.username}</span>
+              <button className="btn btn-sm bk-nav-btn" onClick={signOut}>
+                Logout
+              </button>
+            </>
+          ) : isOwner ? (
             <>
               <Link to="/dashboard" className="btn btn-sm bk-nav-btn">
                 Dashboard
               </Link>
               <span className="bk-nav-user">{user?.username}</span>
-              <button
-                className="btn btn-sm bk-nav-btn"
-                onClick={() => {
-                  logout();
-                  navigate("/");
-                }}
-              >
+              <button className="btn btn-sm bk-nav-btn" onClick={signOut}>
                 Logout
               </button>
             </>
@@ -49,13 +58,7 @@ export default function Navbar() {
               {user ? (
                 <>
                   <span className="bk-nav-user">{user.username}</span>
-                  <button
-                    className="btn btn-sm bk-nav-btn"
-                    onClick={() => {
-                      logout();
-                      navigate("/");
-                    }}
-                  >
+                  <button className="btn btn-sm bk-nav-btn" onClick={signOut}>
                     Logout
                   </button>
                 </>
