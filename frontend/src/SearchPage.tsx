@@ -210,7 +210,7 @@ export default function SearchPage() {
                 {book.cover ? (
                   <img
                     className="sp-cover"
-                    src={book.cover}
+                   src={book.cover?.replace("/upload/v1/media/", "/upload/media/")}
                     alt={`Cover of ${book.title}`}
                     loading="lazy"
                   />
