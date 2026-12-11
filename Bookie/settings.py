@@ -156,7 +156,10 @@ REST_FRAMEWORK = {
     ),
 }
 
-CORS_ALLOWED_ORIGINS = ["http://localhost:5173"]
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "https://bookelle-frontend.onrender.com",
+]
 
 
 from datetime import timedelta
