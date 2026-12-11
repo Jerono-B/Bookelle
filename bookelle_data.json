@@ -1,0 +1,1350 @@
+[
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$nJBPBaU9EoE3OcT6LxVk92$YpDpmVHtejDaraUQoidOQkQyKWFnjt2Z9OXwV5w2Hv0=",
+    "last_login": "2026-12-11T12:40:24.917Z",
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-11-20T21:27:25.781Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$FZJpNhdOTGbc1jnVr8rfVp$Z7klsCP0ie3TTKP6NPe4btPZEzPZNPOGlXEPTyO8KF4=",
+    "last_login": "2026-12-09T11:49:12.458Z",
+    "is_superuser": false,
+    "username": "mabooks_owner",
+    "first_name": "Lily",
+    "last_name": "Wangare",
+    "email": "wabisabilily@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-11-20T21:45:05Z",
+    "groups": [],
+    "user_permissions": [
+      [
+        "add_book",
+        "Bookelle",
+        "book"
+      ],
+      [
+        "change_book",
+        "Bookelle",
+        "book"
+      ],
+      [
+        "delete_book",
+        "Bookelle",
+        "book"
+      ],
+      [
+        "view_book",
+        "Bookelle",
+        "book"
+      ],
+      [
+        "view_listing",
+        "Bookelle",
+        "listing"
+      ],
+      [
+        "add_store",
+        "Bookelle",
+        "store"
+      ],
+      [
+        "view_store",
+        "Bookelle",
+        "store"
+      ]
+    ]
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$t1McsEjSwvyC6UyngM6j9p$B8lgXLNoZA2tRfoi2fHgM/+7axUquOszJQm3DCiTefA=",
+    "last_login": "2026-12-10T10:45:00.404Z",
+    "is_superuser": false,
+    "username": "readiva_owner",
+    "first_name": "Busienei",
+    "last_name": "Jerono",
+    "email": "busienei@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-11-20T21:46:33Z",
+    "groups": [],
+    "user_permissions": [
+      [
+        "add_book",
+        "Bookelle",
+        "book"
+      ],
+      [
+        "change_book",
+        "Bookelle",
+        "book"
+      ],
+      [
+        "delete_book",
+        "Bookelle",
+        "book"
+      ],
+      [
+        "view_book",
+        "Bookelle",
+        "book"
+      ],
+      [
+        "view_listing",
+        "Bookelle",
+        "listing"
+      ],
+      [
+        "add_store",
+        "Bookelle",
+        "store"
+      ],
+      [
+        "view_store",
+        "Bookelle",
+        "store"
+      ]
+    ]
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$Z07PKmz4oI6yWtGDJVnIUR$fRBZXciYK2bAZBqFmqplHlruvsw26v+Q+gYRsmXBF/E=",
+    "last_login": "2026-11-24T16:50:37Z",
+    "is_superuser": false,
+    "username": "isthatbush",
+    "first_name": "",
+    "last_name": "",
+    "email": "thatbush23@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-21T18:56:17Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "auth.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$8eFMEUwS7AeiivaydfDVYk$9bWHRTJ473ofy/DYGrW9RvpH48R4/qk/bqpK54o+jfE=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "laurablessed",
+    "first_name": "",
+    "last_name": "",
+    "email": "laurablessed@gmail.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-01T23:12:54.388Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "ak2vpllb6vpjm0lhz5tcillle9z4mtnr",
+  "fields": {
+    "session_data": ".eJxVjEEOwiAQAP-yZ0NYoBR69O4byC4LtmrapLQn499Nkx70OjOZNyTatzHtraxpEhgA4fLLmPKzzIeQB833ReVl3taJ1ZGo0zZ1W6S8rmf7NxipjTAAd30MWDtPHaN4nU31oWgdAtsabEQjEZG5lt4GYy3aqp02GMWLc0Tw-QLIiDcL:1xbzvE:SBY-Wpt1A8sYsxmN9rAvk5PtL_zBr_DvsaKVSCL-z_0",
+    "expire_date": "2026-12-25T12:40:24.922Z"
+  }
+},
+{
+  "model": "Bookelle.store",
+  "pk": 1,
+  "fields": {
+    "owner": [
+      "readiva_owner"
+    ],
+    "name": "Readiva",
+    "town": "Mombasa",
+    "phone": "",
+    "created_at": "2026-11-20T21:48:56.108Z"
+  }
+},
+{
+  "model": "Bookelle.store",
+  "pk": 2,
+  "fields": {
+    "owner": [
+      "mabooks_owner"
+    ],
+    "name": "Mabooks",
+    "town": "Nyeri",
+    "phone": "",
+    "created_at": "2026-11-20T21:49:23.160Z"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 1,
+  "fields": {
+    "name": "Fiction",
+    "slug": "fiction"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 2,
+  "fields": {
+    "name": "Non-Fiction",
+    "slug": "non-fiction"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 3,
+  "fields": {
+    "name": "Self-Help & Growth",
+    "slug": "self-help-growth"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 4,
+  "fields": {
+    "name": "Gothic",
+    "slug": "gothic"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 5,
+  "fields": {
+    "name": "Biographies & Memoir",
+    "slug": "biographies-memoir"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 6,
+  "fields": {
+    "name": "African Literature",
+    "slug": "african-literature"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 7,
+  "fields": {
+    "name": "Philosophy &Psychological Fiction",
+    "slug": "philosophy-psychological-fiction"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 8,
+  "fields": {
+    "name": "Historical Fiction",
+    "slug": "historical-fiction"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 9,
+  "fields": {
+    "name": "Romance",
+    "slug": "romance"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 10,
+  "fields": {
+    "name": "Mystery & Thriller",
+    "slug": "mystery-thriller"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 11,
+  "fields": {
+    "name": "Christian Fiction",
+    "slug": "christian-fiction"
+  }
+},
+{
+  "model": "Bookelle.category",
+  "pk": 12,
+  "fields": {
+    "name": "Fantasy",
+    "slug": "fantasy"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 1,
+  "fields": {
+    "cover": "covers/Frankenstein.jpg",
+    "description": "Frankenstein by Mary Wollstonecraft Shelley Details:\r\n\r\nFull Book Name: Frankenstein\r\nAuthor Name: Mary Wollstonecraft Shelley\r\nBook Genre: Classics, Fantasy, Fiction, Horror, Science Fiction\r\nSeries Detail:\r\nISBN # 9780063452060\r\nASIN # 0063452065\r\nEdition Language: English\r\nDate of Publication: October 28, 2025",
+    "genres": "",
+    "series": "",
+    "asin": "",
+    "language": "English",
+    "publication_date": null,
+    "category": 4,
+    "isbn": "9780063452060",
+    "title": "Frankenstein",
+    "author": "Mary Shelly"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 2,
+  "fields": {
+    "cover": "covers/The_Secret_History.jpg",
+    "description": "Full Book Name: The Secret History\r\nAuthor Name: Donna Tartt\r\nBook Genre: Contemporary, Fiction, Mystery\r\nISBN # 1400031702\r\nDate of Publication: 1992-9-",
+    "genres": "Fiction, College students, Teacher-student relationships, Classicists, Murder",
+    "series": "",
+    "asin": "",
+    "language": "English",
+    "publication_date": null,
+    "category": 7,
+    "isbn": "1400031702",
+    "title": "The secret history",
+    "author": "Donna Tartt"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 3,
+  "fields": {
+    "cover": "covers/The_Last_Letter.jpg",
+    "description": "",
+    "genres": "",
+    "series": "",
+    "asin": "",
+    "language": "English",
+    "publication_date": null,
+    "category": 1,
+    "isbn": "3333333333333",
+    "title": "The Last Letter",
+    "author": "Rebecca Yarros"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 4,
+  "fields": {
+    "cover": "",
+    "description": "",
+    "genres": "",
+    "series": "",
+    "asin": "",
+    "language": "English",
+    "publication_date": null,
+    "category": 4,
+    "isbn": "9780141439846",
+    "title": "Dracula",
+    "author": "Bram Stoker"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 5,
+  "fields": {
+    "cover": "covers/White_Nights.jpg",
+    "description": "Full Book Name: White Nights\r\nAuthor Name: Fyodor Dostoevsky\r\nBook Genre: Fiction, Literature, Novels, Romance, Russia, Russian Literature, Short Stories\r\nSeries Detail:\r\nISBN #\r\nASIN #\r\nEdition Language: English\r\nDate of Publication: January 1, 1848",
+    "genres": "",
+    "series": "",
+    "asin": "",
+    "language": "English",
+    "publication_date": null,
+    "category": 1,
+    "isbn": "1111111222222",
+    "title": "White Nights",
+    "author": "Fyodor Dostoyevsky"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 6,
+  "fields": {
+    "cover": "",
+    "description": "",
+    "genres": "",
+    "series": "",
+    "asin": "",
+    "language": "English",
+    "publication_date": null,
+    "category": 1,
+    "isbn": "00399146040",
+    "title": "Mr Philips",
+    "author": "John Lanchester"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 7,
+  "fields": {
+    "cover": "",
+    "description": "",
+    "genres": "",
+    "series": "",
+    "asin": "",
+    "language": "English",
+    "publication_date": null,
+    "category": 1,
+    "isbn": "0311235654440",
+    "title": "Redeeming Love",
+    "author": "Francine Rivers"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 8,
+  "fields": {
+    "cover": "covers/Atomic_Habits.jpg",
+    "description": "Full Book Name: Atomic Habits: An Easy and Proven Way to Build Good Habits and Break Bad Ones\r\nAuthor Name: James Clear\r\nBook Genre: Audiobook, Business, Nonfiction, Personal Development, Productivity, Psychology, Self Help\r\nSeries Detail:\r\nISBN #\r\nASIN # B07D23CFGR\r\nEdition Language: English\r\nDate of Publication: October 16, 2018",
+    "genres": "Audiobook, Business, Nonfiction, Personal Development, Productivity, Psychology, Self Help",
+    "series": "",
+    "asin": "B07D23CFG",
+    "language": "English",
+    "publication_date": "2018-10-16",
+    "category": 3,
+    "isbn": "1123098733456",
+    "title": "Atomic Habits",
+    "author": "James Clear"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 9,
+  "fields": {
+    "cover": "",
+    "description": "",
+    "genres": "",
+    "series": "",
+    "asin": "",
+    "language": "English",
+    "publication_date": null,
+    "category": 6,
+    "isbn": "3334445556667",
+    "title": "Things Fall Apart",
+    "author": "Chinua Achebe"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 10,
+  "fields": {
+    "cover": "",
+    "description": "",
+    "genres": "",
+    "series": "",
+    "asin": "",
+    "language": "English",
+    "publication_date": null,
+    "category": 6,
+    "isbn": "4445556667778",
+    "title": "Weep Not, Child",
+    "author": "Ngugi wa Thiong'o"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 11,
+  "fields": {
+    "cover": "",
+    "description": "",
+    "genres": "",
+    "series": "",
+    "asin": "",
+    "language": "English",
+    "publication_date": null,
+    "category": 5,
+    "isbn": "5556667778889",
+    "title": "Becoming",
+    "author": "Michelle Obama"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 12,
+  "fields": {
+    "cover": "",
+    "description": "",
+    "genres": "",
+    "series": "",
+    "asin": "",
+    "language": "English",
+    "publication_date": null,
+    "category": 5,
+    "isbn": "3332226667778",
+    "title": "Long Walk to Freedom",
+    "author": "Nelson Mandela"
+  }
+},
+{
+  "model": "Bookelle.book",
+  "pk": 13,
+  "fields": {
+    "cover": "covers/PDF_EPUB_Crime_and_Punishment__A_New_Translation_Download.jpg",
+    "description": "Full Book Name: Crime and Punishment\r\nAuthor Name: Fyodor Dostoevsky\r\nBook Genre: 19th Century, Classic Literature, Classics, Crime, Fiction, Literature, Novels, Philosophy, Russia, Russian Literature\r\nSeries Detail:\r\nISBN # 9781631490347\r\nASIN # B06XNK4CSM\r\nEdition Language: English\r\nDate of Publication: January 1, 1866",
+    "genres": "Fiction",
+    "series": "",
+    "asin": "B06XNK4CS",
+    "language": "English",
+    "publication_date": "1866-01-01",
+    "category": 7,
+    "isbn": "9781631490347",
+    "title": "Crime and Punishment",
+    "author": "Fyodor dostoyevsky"
+  }
+},
+{
+  "model": "Bookelle.booksuggestion",
+  "pk": 1,
+  "fields": {
+    "store_owner": [
+      "readiva_owner"
+    ],
+    "title": "Mr Philips",
+    "author": "John Lanchester",
+    "isbn": "00399146040",
+    "note": "",
+    "status": "approved",
+    "book": 6,
+    "created_at": "2026-12-05T20:00:59.167Z"
+  }
+},
+{
+  "model": "Bookelle.booksuggestion",
+  "pk": 2,
+  "fields": {
+    "store_owner": [
+      "readiva_owner"
+    ],
+    "title": "Redeeming Love",
+    "author": "Francine Rivers",
+    "isbn": "0311235654440",
+    "note": "Christian Fiction",
+    "status": "approved",
+    "book": 7,
+    "created_at": "2026-12-05T21:03:59.736Z"
+  }
+},
+{
+  "model": "Bookelle.booksuggestion",
+  "pk": 3,
+  "fields": {
+    "store_owner": [
+      "mabooks_owner"
+    ],
+    "title": "The  Last Letter",
+    "author": "Rebecca Yarros",
+    "isbn": "",
+    "note": "",
+    "status": "rejected",
+    "book": null,
+    "created_at": "2026-12-05T21:11:11.009Z"
+  }
+},
+{
+  "model": "Bookelle.booksuggestion",
+  "pk": 4,
+  "fields": {
+    "store_owner": [
+      "readiva_owner"
+    ],
+    "title": "Clean Code",
+    "author": "Robert Martin",
+    "isbn": "1713325670098",
+    "note": "",
+    "status": "approved",
+    "book": null,
+    "created_at": "2026-12-08T14:16:50.353Z"
+  }
+},
+{
+  "model": "Bookelle.booksuggestion",
+  "pk": 5,
+  "fields": {
+    "store_owner": [
+      "readiva_owner"
+    ],
+    "title": "Crime and Punishment",
+    "author": "Fyodor dostoyevsky",
+    "isbn": "9781631490347",
+    "note": "",
+    "status": "approved",
+    "book": 13,
+    "created_at": "2026-12-10T10:14:29.648Z"
+  }
+},
+{
+  "model": "Bookelle.listing",
+  "pk": 1,
+  "fields": {
+    "store": 2,
+    "book": 1,
+    "price": "1200.00",
+    "stock": 8
+  }
+},
+{
+  "model": "Bookelle.listing",
+  "pk": 2,
+  "fields": {
+    "store": 1,
+    "book": 1,
+    "price": "1350.00",
+    "stock": 5
+  }
+},
+{
+  "model": "Bookelle.listing",
+  "pk": 3,
+  "fields": {
+    "store": 1,
+    "book": 2,
+    "price": "1700.00",
+    "stock": 3
+  }
+},
+{
+  "model": "Bookelle.listing",
+  "pk": 4,
+  "fields": {
+    "store": 2,
+    "book": 5,
+    "price": "989.00",
+    "stock": 15
+  }
+},
+{
+  "model": "Bookelle.listing",
+  "pk": 5,
+  "fields": {
+    "store": 2,
+    "book": 3,
+    "price": "1099.00",
+    "stock": 29
+  }
+},
+{
+  "model": "Bookelle.listing",
+  "pk": 6,
+  "fields": {
+    "store": 1,
+    "book": 3,
+    "price": "1687.00",
+    "stock": 11
+  }
+},
+{
+  "model": "Bookelle.listing",
+  "pk": 7,
+  "fields": {
+    "store": 1,
+    "book": 8,
+    "price": "599.00",
+    "stock": 39
+  }
+},
+{
+  "model": "Bookelle.listing",
+  "pk": 8,
+  "fields": {
+    "store": 1,
+    "book": 5,
+    "price": "1200.00",
+    "stock": 32
+  }
+},
+{
+  "model": "Bookelle.listing",
+  "pk": 9,
+  "fields": {
+    "store": 1,
+    "book": 13,
+    "price": "1789.00",
+    "stock": 20
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 1,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "0.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "admin"
+    ],
+    "store": 1,
+    "status": "confirmed",
+    "total": "1700.00",
+    "created_at": "2026-11-23T21:46:05.783Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 2,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "0.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "isthatbush"
+    ],
+    "store": 1,
+    "status": "cancelled",
+    "total": "1700.00",
+    "created_at": "2026-11-23T22:01:51.162Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 3,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "0.00",
+    "payment_method": "mpesa",
+    "payment_status": "paid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 1,
+    "status": "confirmed",
+    "total": "1350.00",
+    "created_at": "2026-12-04T20:42:29.881Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 4,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "0.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 1,
+    "status": "awaiting_payment",
+    "total": "1350.00",
+    "created_at": "2026-12-04T20:44:17.314Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 5,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "0.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 1,
+    "status": "awaiting_payment",
+    "total": "3050.00",
+    "created_at": "2026-12-04T20:45:42.181Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 6,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "0.00",
+    "payment_method": "mpesa",
+    "payment_status": "paid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 1,
+    "status": "delivered",
+    "total": "1700.00",
+    "created_at": "2026-12-04T20:47:16.741Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 7,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "0.00",
+    "payment_method": "mpesa",
+    "payment_status": "paid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 2,
+    "status": "cancelled",
+    "total": "3600.00",
+    "created_at": "2026-12-04T20:48:07.231Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 8,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "0.00",
+    "payment_method": "mpesa",
+    "payment_status": "paid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 2,
+    "status": "delivered",
+    "total": "1200.00",
+    "created_at": "2026-12-07T10:50:37.320Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 9,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "0.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 1,
+    "status": "awaiting_payment",
+    "total": "1687.00",
+    "created_at": "2026-12-08T14:12:54.091Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 10,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "0.00",
+    "payment_method": "mpesa",
+    "payment_status": "paid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 2,
+    "status": "cancelled",
+    "total": "2400.00",
+    "created_at": "2026-12-08T14:19:54.046Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 11,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 2,
+    "status": "awaiting_payment",
+    "total": "1289.00",
+    "created_at": "2026-12-09T11:38:56.669Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 12,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "isthatbush"
+    ],
+    "store": 2,
+    "status": "awaiting_payment",
+    "total": "1500.00",
+    "created_at": "2026-12-09T11:44:50.627Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 13,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "paid",
+    "customer": [
+      "isthatbush"
+    ],
+    "store": 1,
+    "status": "confirmed",
+    "total": "1500.00",
+    "created_at": "2026-12-09T11:49:44.141Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 14,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "paid",
+    "customer": [
+      "isthatbush"
+    ],
+    "store": 2,
+    "status": "delivered",
+    "total": "1399.00",
+    "created_at": "2026-12-10T13:43:57.742Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 15,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 1,
+    "status": "awaiting_payment",
+    "total": "2089.00",
+    "created_at": "2026-12-10T22:48:15.131Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 16,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 2,
+    "status": "awaiting_payment",
+    "total": "1289.00",
+    "created_at": "2026-12-11T10:26:15.677Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 17,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 2,
+    "status": "awaiting_payment",
+    "total": "1289.00",
+    "created_at": "2026-12-11T10:26:19.351Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 18,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 2,
+    "status": "awaiting_payment",
+    "total": "1289.00",
+    "created_at": "2026-12-11T10:29:13.347Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 19,
+  "fields": {
+    "mpesa_phone": "",
+    "checkout_request_id": "",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "unpaid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 2,
+    "status": "awaiting_payment",
+    "total": "1289.00",
+    "created_at": "2026-12-11T10:35:36.114Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 20,
+  "fields": {
+    "mpesa_phone": "254714278264",
+    "checkout_request_id": "ws_CO_111220261407595714278264",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "pending",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 1,
+    "status": "awaiting_payment",
+    "total": "1500.00",
+    "created_at": "2026-12-11T10:35:56.086Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 21,
+  "fields": {
+    "mpesa_phone": "254714278264",
+    "checkout_request_id": "ws_CO_111220261542328714278264",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "pending",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 1,
+    "status": "awaiting_payment",
+    "total": "2089.00",
+    "created_at": "2026-12-11T12:42:13.015Z"
+  }
+},
+{
+  "model": "Bookelle.order",
+  "pk": 22,
+  "fields": {
+    "mpesa_phone": "254729785875",
+    "checkout_request_id": "ws_CO_111220261550141729785875",
+    "mpesa_receipt": "",
+    "payment_note": "",
+    "shipping_fee": "300.00",
+    "payment_method": "mpesa",
+    "payment_status": "paid",
+    "customer": [
+      "laurablessed"
+    ],
+    "store": 1,
+    "status": "confirmed",
+    "total": "899.00",
+    "created_at": "2026-12-11T12:49:23.753Z"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 1,
+  "fields": {
+    "order": 1,
+    "listing": 3,
+    "quantity": 1,
+    "unit_price": "1700.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 2,
+  "fields": {
+    "order": 2,
+    "listing": 3,
+    "quantity": 1,
+    "unit_price": "1700.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 3,
+  "fields": {
+    "order": 3,
+    "listing": 2,
+    "quantity": 1,
+    "unit_price": "1350.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 4,
+  "fields": {
+    "order": 4,
+    "listing": 2,
+    "quantity": 1,
+    "unit_price": "1350.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 5,
+  "fields": {
+    "order": 5,
+    "listing": 2,
+    "quantity": 1,
+    "unit_price": "1350.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 6,
+  "fields": {
+    "order": 5,
+    "listing": 3,
+    "quantity": 1,
+    "unit_price": "1700.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 7,
+  "fields": {
+    "order": 6,
+    "listing": 3,
+    "quantity": 1,
+    "unit_price": "1700.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 8,
+  "fields": {
+    "order": 7,
+    "listing": 1,
+    "quantity": 3,
+    "unit_price": "1200.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 9,
+  "fields": {
+    "order": 8,
+    "listing": 1,
+    "quantity": 1,
+    "unit_price": "1200.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 10,
+  "fields": {
+    "order": 9,
+    "listing": 6,
+    "quantity": 1,
+    "unit_price": "1687.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 11,
+  "fields": {
+    "order": 10,
+    "listing": 1,
+    "quantity": 2,
+    "unit_price": "1200.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 12,
+  "fields": {
+    "order": 11,
+    "listing": 4,
+    "quantity": 1,
+    "unit_price": "989.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 13,
+  "fields": {
+    "order": 12,
+    "listing": 1,
+    "quantity": 1,
+    "unit_price": "1200.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 14,
+  "fields": {
+    "order": 13,
+    "listing": 8,
+    "quantity": 1,
+    "unit_price": "1200.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 15,
+  "fields": {
+    "order": 14,
+    "listing": 5,
+    "quantity": 1,
+    "unit_price": "1099.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 16,
+  "fields": {
+    "order": 15,
+    "listing": 9,
+    "quantity": 1,
+    "unit_price": "1789.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 17,
+  "fields": {
+    "order": 16,
+    "listing": 4,
+    "quantity": 1,
+    "unit_price": "989.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 18,
+  "fields": {
+    "order": 17,
+    "listing": 4,
+    "quantity": 1,
+    "unit_price": "989.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 19,
+  "fields": {
+    "order": 18,
+    "listing": 4,
+    "quantity": 1,
+    "unit_price": "989.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 20,
+  "fields": {
+    "order": 19,
+    "listing": 4,
+    "quantity": 1,
+    "unit_price": "989.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 21,
+  "fields": {
+    "order": 20,
+    "listing": 8,
+    "quantity": 1,
+    "unit_price": "1200.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 22,
+  "fields": {
+    "order": 21,
+    "listing": 9,
+    "quantity": 1,
+    "unit_price": "1789.00"
+  }
+},
+{
+  "model": "Bookelle.orderitem",
+  "pk": 23,
+  "fields": {
+    "order": 22,
+    "listing": 7,
+    "quantity": 1,
+    "unit_price": "599.00"
+  }
+}
+]
