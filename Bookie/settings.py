@@ -27,10 +27,15 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = config("SECRET_KEY")
 DEBUG = config("DEBUG", default=False, cast=bool)
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".ngrok-free.app", ".ngrok-free.dev"]
+
+ALLOWED_HOSTS = [
+    "127.0.0.1",
+    "localhost",
+    ".ngrok-free.app",
+    ".ngrok-free.dev",
+    ".onrender.com",
+]
 
 
 # Application definition
