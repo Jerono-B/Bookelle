@@ -183,7 +183,7 @@ class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = ("id", "store", "store_name", "status", "payment_method",
-          "payment_status", "shipping_fee", "total", "created_at", "items")
+          "payment_status", "mpesa_phone", "mpesa_receipt", "payment_note", "shipping_fee", "total", "created_at", "items")
 class OrderStatusSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order

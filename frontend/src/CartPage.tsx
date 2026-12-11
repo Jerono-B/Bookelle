@@ -50,7 +50,10 @@ export default function CartPage() {
     setPlacing(null);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data.detail || "Could not place the order.");
+      setError(
+        data.detail ||
+          `Could not place the order (server error ${res.status}).`,
+      );
       return;
     }
     const order: Order = await res.json();

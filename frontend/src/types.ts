@@ -62,6 +62,9 @@ export type Order = {
   status: string;
   payment_method: string;
   payment_status: string;
+  mpesa_receipt: string;
+  payment_note: string;
+  mpesa_phone: string;
   total: string;
   created_at: string;
   items: OrderItem[];
