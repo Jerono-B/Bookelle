@@ -54,7 +54,12 @@ function BookCard({ book }: { book: BookResult }) {
   return (
     <Link className="hp-card" to={`/book/${book.id}`}>
       {book.cover ? (
-        <img src={book.cover} alt={`Cover of ${book.title}`} loading="lazy" />
+        <img
+          className="hp-cover"
+          src={book.cover?.replace("/upload/v1/media/", "/upload/media/")}
+          alt={`Cover of ${book.title}`}
+          loading="lazy"
+        />
       ) : (
         <div className="hp-cover" aria-hidden>
           <span>{book.title}</span>
