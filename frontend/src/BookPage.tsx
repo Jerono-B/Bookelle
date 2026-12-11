@@ -106,7 +106,7 @@ export default function BookPage() {
             {book.cover ? (
               <img
                 className="sp-cover"
-              src={book.cover?.replace("/v1/media/", "/media/")}
+                src={book.cover?.replace("/upload/v1/media/", "/upload/media/")}
                 alt={`Cover of ${book.title}`}
               />
             ) : (
