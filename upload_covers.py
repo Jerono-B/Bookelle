@@ -17,7 +17,7 @@ image_extensions = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 for file_path in MEDIA_DIR.rglob("*"):
     if file_path.is_file() and file_path.suffix.lower() in image_extensions:
         relative_path = file_path.relative_to(MEDIA_DIR).with_suffix("")
-        public_id = relative_path.as_posix()
+        public_id = f"media/{relative_path.as_posix()}"
 
         uploader.upload(
             str(file_path),
