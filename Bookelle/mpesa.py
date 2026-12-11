@@ -12,7 +12,7 @@ class MpesaError(Exception):
     pass
 
 
-_token = {"value": "", "expires": 0.0}
+_tokens = {}  # consumer key -> (token, expiry time)
 
 
 def _base_url():
@@ -33,27 +33,56 @@ def normalize_phone(raw):
     return digits
 
 
-def get_access_token():
-    if _token["value"] and time.time() < _token["expires"]:
-        return _token["value"]
+def credentials_for(store):
+    """The payment details to use for one store's orders."""
+    from .models import StorePaymentAccount
+
+    acct = StorePaymentAccount.objects.filter(store=store).first()
+    if acct and acct.is_active and acct.is_configured:
+        s = acct.get_secrets()
+        return {
+            "consumer_key": s["consumer_key"],
+            "consumer_secret": s["consumer_secret"],
+            "passkey": s["passkey"],
+            "shortcode": acct.shortcode,
+            "party_b": acct.party_b,
+            "transaction_type": acct.transaction_type,
+        }
+    if settings.MPESA_ENV == "sandbox":
+        # Development fallback so testing works before a store has its own account
+        return {
+            "consumer_key": settings.MPESA_CONSUMER_KEY,
+            "consumer_secret": settings.MPESA_CONSUMER_SECRET,
+            "passkey": settings.MPESA_PASSKEY,
+            "shortcode": settings.MPESA_SHORTCODE,
+            "party_b": settings.MPESA_PARTY_B,
+            "transaction_type": settings.MPESA_TRANSACTION_TYPE,
+        }
+    raise MpesaError("This store hasn't set up payments yet. Please contact Bookelle.")
+
+
+def get_access_token(consumer_key, consumer_secret, force=False):
+    cached = _tokens.get(consumer_key)
+    if cached and not force and time.time() < cached[1]:
+        return cached[0]
     try:
         res = requests.get(
             f"{_base_url()}/oauth/v1/generate",
             params={"grant_type": "client_credentials"},
-            auth=(settings.MPESA_CONSUMER_KEY, settings.MPESA_CONSUMER_SECRET),
+            auth=(consumer_key, consumer_secret),
             timeout=20,
         )
     except requests.RequestException:
         raise MpesaError("M-Pesa is not responding. Please try again in a moment.")
     if res.status_code != 200:
-        raise MpesaError("Could not connect to M-Pesa. Please try again later.")
+        raise MpesaError("Could not connect to M-Pesa with these credentials.")
     data = res.json()
-    _token["value"] = data["access_token"]
-    _token["expires"] = time.time() + int(data.get("expires_in", 3599)) - 60
-    return _token["value"]
+    token = data["access_token"]
+    _tokens[consumer_key] = (token, time.time() + int(data.get("expires_in", 3599)) - 60)
+    return token
 
 
-def stk_push(*, phone, amount, reference, description):
+def stk_push(*, creds, phone, amount, reference, description):
     """Asks Safaricom to show the M-Pesa PIN prompt on the customer's phone."""
     amount = Decimal(amount)
     if amount != amount.to_integral_value() or amount < 1:
@@ -61,27 +90,28 @@ def stk_push(*, phone, amount, reference, description):
 
     timestamp = datetime.now(ZoneInfo("Africa/Nairobi")).strftime("%Y%m%d%H%M%S")
     password = base64.b64encode(
-        f"{settings.MPESA_SHORTCODE}{settings.MPESA_PASSKEY}{timestamp}".encode()
+        f"{creds['shortcode']}{creds['passkey']}{timestamp}".encode()
     ).decode()
 
     payload = {
-        "BusinessShortCode": settings.MPESA_SHORTCODE,
+        "BusinessShortCode": creds["shortcode"],
         "Password": password,
         "Timestamp": timestamp,
-        "TransactionType": settings.MPESA_TRANSACTION_TYPE,
+        "TransactionType": creds["transaction_type"],
         "Amount": int(amount),
         "PartyA": phone,
-        "PartyB": settings.MPESA_PARTY_B,
+        "PartyB": creds["party_b"],
         "PhoneNumber": phone,
         "CallBackURL": settings.MPESA_CALLBACK_URL,
         "AccountReference": reference[:12],
         "TransactionDesc": description[:13],
     }
     try:
+        token = get_access_token(creds["consumer_key"], creds["consumer_secret"])
         res = requests.post(
             f"{_base_url()}/mpesa/stkpush/v1/processrequest",
             json=payload,
-            headers={"Authorization": f"Bearer {get_access_token()}"},
+            headers={"Authorization": f"Bearer {token}"},
             timeout=30,
         )
         data = res.json()

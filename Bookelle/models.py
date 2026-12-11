@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
+from .secrets_box import encrypt_json, decrypt_json
 
 
 class Store(models.Model):
@@ -263,5 +264,44 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.quantity} x {self.listing.book.title}"
+    
+class StorePaymentAccount(models.Model):
+    PAYBILL = "paybill"
+    TILL = "till"
+    ACCOUNT_TYPES = [(PAYBILL, "Paybill"), (TILL, "Till number (Buy Goods)")]
 
+    store = models.OneToOneField(Store, on_delete=models.CASCADE, related_name="payment_account")
+    account_type = models.CharField(max_length=10, choices=ACCOUNT_TYPES, default=PAYBILL)
+    shortcode = models.CharField(max_length=10, blank=True)  # paybill number, or a till's store number
+    till_number = models.CharField(max_length=10, blank=True)  # tills only
+    secrets = models.TextField(blank=True)  # encrypted: consumer key, consumer secret, passkey
+    is_active = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def get_secrets(self):
+        return decrypt_json(self.secrets)
+
+    def set_secrets(self, **new):
+        data = self.get_secrets()
+        data.update({k: v for k, v in new.items() if v})
+        self.secrets = encrypt_json(data)
+
+    @property
+    def is_configured(self):
+        s = self.get_secrets()
+        have_all = all(s.get(k) for k in ("consumer_key", "consumer_secret", "passkey"))
+        if self.account_type == self.TILL:
+            return bool(have_all and self.shortcode and self.till_number)
+        return bool(have_all and self.shortcode)
+
+    @property
+    def party_b(self):
+        return self.till_number if self.account_type == self.TILL else self.shortcode
+
+    @property
+    def transaction_type(self):
+        return "CustomerBuyGoodsOnline" if self.account_type == self.TILL else "CustomerPayBillOnline"
+
+    def __str__(self):
+        return f"Payments for {self.store.name}"
 # Create your models here.

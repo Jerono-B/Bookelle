@@ -11,8 +11,8 @@ from rest_framework.decorators import (
 )
 from rest_framework.response import Response
 
-from .models import Book, BookSuggestion, Category, Listing, Order, OrderItem, Store
-from .mpesa import MpesaError, normalize_phone, stk_push
+from .models import Book, BookSuggestion, Category, Listing, Order, OrderItem, Store, StorePaymentAccount
+from .mpesa import MpesaError, credentials_for, normalize_phone, stk_push, get_access_token
 from .serializers import (
     AdminBookSerializer,
     AdminCategorySerializer,
@@ -108,8 +108,6 @@ def shipping_info(request):
     return Response({"fee": settings.SHIPPING_FEE})
 
 
-# ------------------------------------------------------------------- accounts
-
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
@@ -120,8 +118,6 @@ class RegisterView(generics.CreateAPIView):
 def me(request):
     return Response(UserSerializer(request.user).data)
 
-
-# ------------------------------------------------------------- customer orders
 
 class OrderError(Exception):
     pass
@@ -200,9 +196,6 @@ class OrderDetailView(generics.RetrieveAPIView):
             .prefetch_related("items__listing__book")
         )
 
-
-# ------------------------------------------------------------------- payments
-
 @api_view(["POST"])
 @permission_classes([permissions.IsAuthenticated])
 def mpesa_pay(request, order_id):
@@ -218,7 +211,9 @@ def mpesa_pay(request, order_id):
         )
     try:
         phone = normalize_phone(request.data.get("phone", ""))
+        creds = credentials_for(order.store)
         data = stk_push(
+            creds=creds,
             phone=phone,
             amount=order.total,
             reference=f"BOOKELLE{order.id}",
@@ -255,7 +250,7 @@ def mpesa_callback(request):
             .first()
         )
         if order is None or order.payment_status == Order.PAID:
-            return ack  # unknown order, or Safaricom sent the same result twice
+            return ack 
 
         if code == 0:
             items = cb.get("CallbackMetadata", {}).get("Item", [])
@@ -295,7 +290,6 @@ def fake_pay(request, order_id):
     return Response(OrderSerializer(order).data)
 
 
-# --------------------------------------------------------------- store owners
 
 class OwnerListingViewSet(viewsets.ModelViewSet):
     serializer_class = OwnerListingSerializer
@@ -378,7 +372,6 @@ class BookSuggestionView(generics.ListCreateAPIView):
         serializer.save(store_owner=self.request.user)
 
 
-# ---------------------------------------------------------------- site admin
 
 @api_view(["GET"])
 @permission_classes([IsSiteAdmin])
@@ -498,3 +491,90 @@ def suggestion_reject(request, suggestion_id):
     s.status = BookSuggestion.REJECTED
     s.save()
     return Response(AdminSuggestionSerializer(s).data)
+def _payment_summary(store):
+    acct = StorePaymentAccount.objects.filter(store=store).first()
+    if acct is None:
+        return {"status": "not_set_up"}
+    s = acct.get_secrets()
+    if not acct.is_configured:
+        state = "incomplete"
+    else:
+        state = "active" if acct.is_active else "paused"
+    return {
+        "status": state,
+        "account_type": acct.account_type,
+        "shortcode": acct.shortcode,
+        "till_number": acct.till_number,
+        "is_active": acct.is_active,
+        "has_consumer_key": bool(s.get("consumer_key")),
+        "has_consumer_secret": bool(s.get("consumer_secret")),
+        "has_passkey": bool(s.get("passkey")),
+    }
+
+
+@api_view(["GET"])
+@permission_classes([IsSiteAdmin])
+def manage_stores(request):
+    stores = Store.objects.select_related("owner").order_by("name")
+    return Response([
+        {
+            "id": s.id,
+            "name": s.name,
+            "town": s.town,
+            "owner": s.owner.username,
+            "payment": _payment_summary(s),
+        }
+        for s in stores
+    ])
+
+
+@api_view(["PATCH"])
+@permission_classes([IsSiteAdmin])
+def manage_store_payment(request, store_id):
+    store = Store.objects.filter(id=store_id).first()
+    if store is None:
+        return Response({"detail": "Store not found."}, status=status.HTTP_404_NOT_FOUND)
+    acct, _ = StorePaymentAccount.objects.get_or_create(store=store)
+    d = request.data
+
+    if "account_type" in d:
+        if d["account_type"] not in (StorePaymentAccount.PAYBILL, StorePaymentAccount.TILL):
+            return Response({"detail": "Choose Paybill or Till."}, status=status.HTTP_400_BAD_REQUEST)
+        acct.account_type = d["account_type"]
+    for field in ("shortcode", "till_number"):
+        if field in d:
+            value = str(d[field]).strip()
+            if value and not value.isdigit():
+                return Response({"detail": "Numbers only, please."}, status=status.HTTP_400_BAD_REQUEST)
+            setattr(acct, field, value)
+
+    # Blank means "leave as it is", so secrets never have to be shown again
+    acct.set_secrets(
+        consumer_key=str(d.get("consumer_key", "")).strip(),
+        consumer_secret=str(d.get("consumer_secret", "")).strip(),
+        passkey=str(d.get("passkey", "")).strip(),
+    )
+
+    if "is_active" in d:
+        acct.is_active = bool(d["is_active"])
+    if acct.is_active and not acct.is_configured:
+        return Response(
+            {"detail": "Fill in every payment field before switching payments on."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    acct.save()
+    return Response(_payment_summary(store))
+
+
+@api_view(["POST"])
+@permission_classes([IsSiteAdmin])
+def manage_store_payment_test(request, store_id):
+    acct = StorePaymentAccount.objects.filter(store_id=store_id).first()
+    if acct is None or not acct.is_configured:
+        return Response({"detail": "Fill in every payment field first."}, status=status.HTTP_400_BAD_REQUEST)
+    s = acct.get_secrets()
+    try:
+        get_access_token(s["consumer_key"], s["consumer_secret"], force=True)
+    except MpesaError as e:
+        return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+    return Response({"detail": "Safaricom accepted this consumer key and secret."})

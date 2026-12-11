@@ -54,7 +54,10 @@ export default function OrderPage() {
     setPaying(false);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data.detail || "Could not start the payment.");
+      setError(
+        data.detail ||
+          `Could not start the payment (server error ${res.status}).`,
+      );
       return;
     }
     setOrder(await res.json());

@@ -36,4 +36,7 @@ urlpatterns = [
     path("manage/suggestions/", views.ManageSuggestionListView.as_view(), name="manage-suggestions"),
     path("manage/suggestions/<int:suggestion_id>/approve/", views.suggestion_approve, name="suggestion-approve"),
     path("manage/suggestions/<int:suggestion_id>/reject/", views.suggestion_reject, name="suggestion-reject"),
+    path("manage/stores/", views.manage_stores, name="manage-stores"),
+    path("manage/stores/<int:store_id>/payment/", views.manage_store_payment, name="manage-store-payment"),
+    path("manage/stores/<int:store_id>/payment/test/", views.manage_store_payment_test, name="manage-store-payment-test"),
 ]
