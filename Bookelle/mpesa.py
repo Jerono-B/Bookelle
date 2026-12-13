@@ -75,10 +75,16 @@ def get_access_token(consumer_key, consumer_secret, force=False):
     except requests.RequestException:
         raise MpesaError("M-Pesa is not responding. Please try again in a moment.")
     if res.status_code != 200:
+        print("Daraja OAuth status:", res.status_code)
+        print("Daraja OAuth response:", res.text[:500])
         raise MpesaError("Could not connect to M-Pesa with these credentials.")
+
     data = res.json()
     token = data["access_token"]
-    _tokens[consumer_key] = (token, time.time() + int(data.get("expires_in", 3599)) - 60)
+    _tokens[consumer_key] = (
+     token,
+    time.time() + int(data.get("expires_in", 3599)) - 60
+)
     return token
 
 
