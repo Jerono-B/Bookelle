@@ -1,5 +1,7 @@
 from django.contrib import admin
-from .models import Category, Store, Book, Listing, Order, OrderItem, BookSuggestion
+from .models import Category, Store, Book, Listing, Order, OrderItem, BookSuggestion, StorePaymentAccount
+
+
 
 
 @admin.register(Category)
@@ -133,7 +135,11 @@ class BookSuggestionAdmin(admin.ModelAdmin):
         queryset.filter(status=BookSuggestion.PENDING).update(status=BookSuggestion.REJECTED)
    
 
-
+@admin.register(StorePaymentAccount)
+class StorePaymentAccountAdmin(admin.ModelAdmin):
+    list_display = ("store", "account_type", "shortcode", "is_active", "updated_at")
+    list_filter = ("account_type", "is_active")
+    search_fields = ("store__name", "shortcode")
 
 # Register your models here.
 

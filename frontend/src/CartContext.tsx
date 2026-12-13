@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "./AuthContext";
 import type { CartItem } from "./types";
 
 type CartValue = {
@@ -22,6 +24,9 @@ function load(): CartItem[] {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { user, ready } = useAuth();
+  const navigate = useNavigate();
+
   const [items, setItems] = useState<CartItem[]>(load);
 
   useEffect(() => {
@@ -29,6 +34,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items]);
 
   function add(item: Omit<CartItem, "quantity">) {
+    if (!ready) return;
+
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
     setItems((prev) => {
       const existing = prev.find((i) => i.listingId === item.listingId);
       if (existing) {
